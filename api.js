@@ -82,6 +82,6 @@ const LOLU = (() => {
     // ---- Ayudas para las páginas ----
     seguro: (t) => String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`),
     pesos: (n) => "$ " + Number(n || 0).toLocaleString("es-UY", { maximumFractionDigits: 2 }),
-    fecha: (f, hora) => new Date(f).toLocaleString("es-UY", { day: "numeric", month: "short", year: "numeric", ...(hora && { hour: "2-digit", minute: "2-digit" }) }),
+    fecha: (f, hora) => new Date(f).toLocaleString("es-UY", { day: "numeric", month: "short", year: "numeric", ...(hora && { hour: "2-digit", minute: "2-digit", hour12: false }) }),
   };
 })();
