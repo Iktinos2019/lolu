@@ -1,7 +1,8 @@
 /* Mi cuenta y panel. Los colores y las letras vienen de estilos.css */
 .pagina-cuenta { background: var(--textura), var(--pared-luna); background-blend-mode: hard-light; min-height: 100vh; padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
 .pagina-panel { background: #FBF3F7; }
-.pagina-cuenta .barra { justify-content: space-between; }
+.pagina-cuenta .barra { justify-content: space-between; gap: 12px; }
+.pagina-cuenta .musica { margin-left: auto; }
 .hoja { width: min(960px, 100% - 32px); margin: 28px auto 40px; }
 .hoja h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); }
 .hoja > section > h2 { margin: 34px 0 12px; font-size: 1.5rem; }

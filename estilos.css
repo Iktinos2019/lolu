@@ -51,6 +51,12 @@ h1, h2 { font-family: var(--titulo); font-weight: 800; line-height: 1.02; letter
 .barra :focus-visible { outline-color: #fff; }
 .cuenta { min-width: 26px; padding: 3px 6px; border-radius: 8px; background: #fff; text-align: center; font-variant-numeric: tabular-nums; }
 
+.musica { flex: none; width: 44px; height: 44px; padding: 9px; border: 0; border-radius: 12px; background: #fff; color: var(--magenta-osc); cursor: pointer; }
+.musica:hover { background: #FFE9F1; }
+.musica svg { display: block; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.musica path:first-child { fill: currentColor; }
+.musica.suena .tachada, .musica:not(.suena) .ondas { display: none; }
+
 /* Portada */
 .portada {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 40px;
@@ -193,6 +199,8 @@ dialog::backdrop { background: rgb(60 5 30 / .6); }
   body { padding-bottom: calc(66px + env(safe-area-inset-bottom)); -webkit-tap-highlight-color: transparent; }
   button, a, input { touch-action: manipulation; }
   .barra { justify-content: space-between; padding: calc(4px + env(safe-area-inset-top)) 16px 6px; }
+  .barra { gap: 10px; }
+  .barra .musica { margin-left: auto; }
   .barra nav, .barra .abrir-pedido { display: none; }
   .marca img { height: 54px; }
 

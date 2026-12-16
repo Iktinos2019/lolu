@@ -1,7 +1,7 @@
 /* LOLU sin conexion. Siempre busca primero la version publicada; si no hay internet usa la copia.
    No hace falta cambiar nada aca al publicar productos o precios. */
-const CACHE = "lolu-v3";
-const BASE = ["./", "estilos.css", "productos.js", "dibujos.js", "tienda.js", "escenas.js", "api.js", "app.webmanifest",
+const CACHE = "lolu-v4";
+const BASE = ["./", "estilos.css", "productos.js", "dibujos.js", "tienda.js", "escenas.js", "musica.js", "api.js", "app.webmanifest",
   "cuenta.html", "cuenta.css", "cuenta.js", "comun.js", "admin.html", "admin.js",
   "img/logo.webp", "img/portada-navidad.webp", "img/lola.webp", "img/luna.webp", "img/pared.webp", "img/madera.webp", "img/icono-192.png"];
 
@@ -32,6 +32,7 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const letras = /^fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (url.origin !== location.origin && !letras) return;
+  if (/\.mp3$/i.test(url.pathname)) return;   // la musica llega por partes: la maneja el navegador
 
   if (letras || /\.(webp|png|jpe?g)$/i.test(url.pathname)) {
     // Imagenes y letras: la copia al instante, y se renueva por detras
