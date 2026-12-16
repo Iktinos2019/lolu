@@ -36,15 +36,13 @@ h1, h2 { font-family: var(--titulo); font-weight: 400; line-height: 1.04; text-w
 .boton:focus-visible { box-shadow: 0 5px 0 var(--verde-osc); }
 .boton-grande { min-height: 54px; padding-inline: 28px; font-size: 1.125rem; }
 
-.marca {
-  font: 400 2rem/1 var(--titulo); color: var(--verde); text-decoration: none; letter-spacing: .01em;
-  text-shadow: 1px 1px 0 var(--verde-osc), 2px 2px 0 var(--verde-osc), 3px 3px 0 var(--verde-osc);
-}
+.marca img { height: 62px; width: auto; }
+.marca-pie { width: 190px; height: auto; }
 
 /* Barra */
 .barra {
   position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 28px;
-  padding: 10px max(20px, (100% - 1180px) / 2) 14px; background: var(--magenta-osc);
+  padding: 5px max(20px, (100% - 1180px) / 2) 7px; background: var(--magenta-osc);
 }
 .barra nav { display: flex; gap: 24px; margin-left: auto; }
 .barra nav a { color: #fff; text-decoration: none; font-weight: 500; padding: 8px 0; }
@@ -70,7 +68,7 @@ h1, h2 { font-family: var(--titulo); font-weight: 400; line-height: 1.04; text-w
   display: flex; align-items: center; gap: 14px; padding: 8px 22px 8px 8px; border-radius: 44px;
   background: #fff; color: var(--tinta); text-decoration: none; line-height: 1.25;
 }
-.puerta img { border-radius: 50%; width: 72px; height: 72px; }
+.puerta img { border-radius: 50%; width: 72px; height: 72px; object-fit: cover; object-position: top; background: var(--pared-luna); }
 .puerta b { display: block; font: 400 1.5rem/1.1 var(--titulo); color: var(--magenta); }
 .puerta:hover { background: #FFE9F1; }
 
@@ -86,14 +84,14 @@ h1, h2 { font-family: var(--titulo); font-weight: 400; line-height: 1.04; text-w
 .pared-lola { background: var(--pared-lola); --tabla: var(--verde); --canto: var(--verde-osc); }
 .pared-luna { background: var(--pared-luna); --tabla: var(--naranja); --canto: var(--naranja-osc); }
 .anfitriona { display: flex; align-items: center; gap: 32px; margin-bottom: 28px; }
-.anfitriona img { width: 190px; height: 190px; border-radius: 50%; flex: none; }
+.anfitriona img { width: auto; height: 270px; flex: none; }
 .anfitriona h2 { font-size: clamp(2rem, 4.4vw, 3.4rem); }
 .anfitriona p { margin-top: 12px; max-width: 46ch; font-size: 1.15rem; }
 .estante { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 44px; overflow: clip; }
 .producto { position: relative; display: flex; flex-direction: column; }
-.producto-vista { display: flex; align-items: flex-end; justify-content: center; height: 206px; padding: 20px 16px 0; }
+.producto-vista { display: flex; align-items: flex-end; justify-content: center; height: 236px; padding: 16px 16px 0; }
 .producto-vista svg { width: 158px; height: auto; display: block; }
-.producto-vista img { max-height: 100%; border-radius: 10px 10px 0 0; object-fit: contain; }
+.producto-vista img { max-height: 100%; width: auto; height: auto; object-fit: contain; }
 .tabla { position: relative; height: 22px; background: linear-gradient(var(--tabla) 12px, var(--canto) 12px); }
 .producto:last-child .tabla::after { content: ""; position: absolute; left: 100%; top: 0; width: 400%; height: 100%; background: inherit; }
 .etiqueta {
@@ -133,7 +131,7 @@ h1, h2 { font-family: var(--titulo); font-weight: 400; line-height: 1.04; text-w
 .pedido-cabeza h2 { font-size: 2rem; color: var(--magenta); }
 .cerrar { width: 44px; height: 44px; border: 0; border-radius: 12px; background: #F6E6ED; color: inherit; font: 500 1.7rem/1 var(--texto); cursor: pointer; }
 #pedido-vacio { padding-top: 48px; text-align: center; }
-#pedido-vacio img { margin: 0 auto 20px; border-radius: 50%; }
+#pedido-vacio img { margin: 0 auto 20px; width: auto; height: 190px; }
 #pedido-vacio p { margin: 0 auto 24px; max-width: 30ch; }
 #pedido-lista { margin: 16px 0; }
 #pedido-lista li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px 14px; align-items: center; padding: 16px 0; border-bottom: 2px solid #F3DCE6; }
@@ -168,12 +166,12 @@ h1, h2 { font-family: var(--titulo); font-weight: 400; line-height: 1.04; text-w
 }
 @media (max-width: 520px) {
   .puertas { flex-direction: column; }
-  .anfitriona { gap: 18px; align-items: flex-start; }
-  .anfitriona img { width: 104px; height: 104px; }
+  .anfitriona { gap: 18px; }
+  .anfitriona img { height: 168px; }
   .anfitriona p { font-size: 1.0625rem; }
   .pared .ancho { width: 100%; }
   .anfitriona { padding-inline: 20px; }
-  .producto-vista { height: 160px; }
+  .producto-vista { height: 176px; padding-inline: 12px; }
   .producto-vista svg { width: 120px; }
   .etiqueta { margin: 0 6px; padding: 12px 12px 18px; }
   .etiqueta h3 { font-size: 1.0625rem; }

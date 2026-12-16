@@ -4,7 +4,7 @@
   const CLAVE = "lolu-pedido";
   const seguro = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const normal = (t) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-  const pesos = (n) => "$ " + n.toLocaleString("es-AR");
+  const pesos = (n) => "$ " + n.toLocaleString("es-UY");
   const porId = new Map(PRODUCTOS.map((p) => [p.id, p]));
 
   // WhatsApp acepta wa.me/usuario y wa.me/numero
