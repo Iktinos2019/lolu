@@ -5,7 +5,7 @@
 const Escenas = (() => {
   const CHISTES = {
     "vaso-termico":      { lamina: "vaso", dice: "¡Brrr!", gesto: "tiembla" },
-    "botella-termica":   { lamina: "botella", dice: "Mañana sigo", gesto: "cae" },
+    "botella-termica":   { lamina: "botella-2", dice: "Mañana sigo", gesto: "cae" },
     "funda":             { lamina: "funda", dice: "Todo bajo control", gesto: "bambolea" },
     "bolso-playero":     { lamina: "bolso", dice: "¿Quién apagó la luz?", gesto: "choca" },
     "toallon":           { lamina: "toallon", dice: "¡Superlola!", gesto: "vuela" },

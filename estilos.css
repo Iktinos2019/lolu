@@ -237,7 +237,7 @@ dialog::backdrop { background: rgb(60 5 30 / .6); }
 }
 @media (max-width: 520px) {
   .pared .ancho { width: 100%; }
-  .anfitriona { gap: 16px; margin-bottom: 12px; padding-inline: 16px; }
+  .anfitriona { gap: 16px; margin-bottom: 40px; padding-inline: 16px; }
   .mascota img { height: 150px; }
   .dice { padding: 4px 9px; font-size: .9375rem; }
   .anfitriona h2 { font-size: 1.75rem; }
