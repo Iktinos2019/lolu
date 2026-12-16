@@ -2,8 +2,8 @@
    La clave de acá es la pública ("publishable" o "anon"): puede verse. Los permisos los controla la base.
    NUNCA poner acá la clave "secret" ni "service_role". */
 const LOLU = (() => {
-  const BASE = "";   // ejemplo: https://abcdefgh.supabase.co
-  const CLAVE = "";
+  const BASE = "https://gcvxragvqcerulcgkbdd.supabase.co";
+  const CLAVE = "sb_publishable_8uyfHKQ5FIlpSFCxrjWifw_tzm_EYrK";
   const GUARDA = "lolu-sesion";
 
   const leer = () => { try { return JSON.parse(localStorage.getItem(GUARDA)); } catch { return null; } };
