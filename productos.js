@@ -5,10 +5,9 @@
    ===================================================================== */
 
 const TIENDA = {
-  // Número que recibe los pedidos: código de país + área + número, solo dígitos.
-  // Ejemplo Argentina: "5491122334455".
-  // Si queda vacío, WhatsApp le pide a quien compra que elija el contacto.
-  whatsapp: "",
+  // Cuenta que recibe los pedidos: el usuario de WhatsApp ("lolu_ventas")
+  // o el número con código de país y área, solo dígitos ("5491122334455").
+  whatsapp: "lolu_ventas",
 
   instagram: "",   // solo el usuario, sin @
   zona: "",        // ejemplo: "Entregas en Quilmes y alrededores"

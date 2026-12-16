@@ -7,6 +7,11 @@
   const pesos = (n) => "$ " + n.toLocaleString("es-AR");
   const porId = new Map(PRODUCTOS.map((p) => [p.id, p]));
 
+  // WhatsApp acepta wa.me/usuario y wa.me/numero
+  const cuenta = TIENDA.whatsapp.trim().replace(/^@/, "");
+  const esUsuario = /[a-z]/i.test(cuenta);
+  const enlaceWa = "https://wa.me/" + (esUsuario ? encodeURIComponent(cuenta.toLowerCase()) : cuenta.replace(/\D/g, ""));
+
   // ---- Pedido guardado en el navegador: { id: { cant, nota } } ----
   let pedido = {};
   try {
@@ -92,7 +97,7 @@
     });
     const texto = ["¡Hola LOLU! Quiero hacer este pedido:", ...lineas,
       ...($("#es-regalo").checked ? ["", "Es para regalar."] : [])].join("\n");
-    $("#enviar").href = `https://wa.me/${TIENDA.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(texto)}`;
+    $("#enviar").href = `${enlaceWa}?text=${encodeURIComponent(texto)}`;
   }
 
   function cambiar(id, delta) {
@@ -154,7 +159,7 @@
 
   // ---- Pie ----
   const datos = [];
-  if (TIENDA.whatsapp) datos.push(`<a href="https://wa.me/${TIENDA.whatsapp.replace(/\D/g, "")}">Escribinos por WhatsApp</a>`);
+  if (cuenta) datos.push(`<a href="${enlaceWa}">WhatsApp${esUsuario ? " @" + seguro(cuenta) : ""}</a>`);
   if (TIENDA.instagram) datos.push(`<a href="https://instagram.com/${encodeURIComponent(TIENDA.instagram.replace("@", ""))}">Instagram</a>`);
   if (TIENDA.zona) datos.push(seguro(TIENDA.zona));
   if (TIENDA.horario) datos.push(seguro(TIENDA.horario));
