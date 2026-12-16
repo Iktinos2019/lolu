@@ -2,17 +2,20 @@
 <html lang="es-UY">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LOLU, la regalería de Lola y Luna</title>
 <meta name="description" content="Vasos y botellas térmicas, perfumes, ropa, sandalias, juguetes, adornos y más. Armá tu pedido y mandalo por WhatsApp.">
-<meta name="theme-color" content="#C4195F">
+<meta name="theme-color" content="#A8004F">
 <meta property="og:title" content="LOLU, la regalería de Lola y Luna">
 <meta property="og:description" content="Armá tu pedido y mandalo por WhatsApp.">
 <meta property="og:image" content="https://iktinos2019.github.io/lolu/img/compartir.jpg">
-<link rel="icon" type="image/webp" href="img/lola.webp">
+<link rel="icon" type="image/png" href="img/icono-192.png">
+<link rel="apple-touch-icon" href="img/icono-180.png">
+<link rel="manifest" href="app.webmanifest">
+<meta name="apple-mobile-web-app-title" content="LOLU">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Titan+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
@@ -25,6 +28,7 @@
     <a href="#luna">Para la casa y para vos</a>
     <a href="#comprar">Cómo comprar</a>
   </nav>
+  <button class="boton instalar" type="button" hidden>Instalar app</button>
   <button class="boton abrir-pedido" type="button">Mi pedido <span class="cuenta" data-cuenta>0</span></button>
 </header>
 
@@ -94,6 +98,31 @@
   </div>
 </footer>
 
+<nav class="fichas" aria-label="Accesos de la app">
+  <a href="#lola"><img src="img/lola.webp" alt="" width="30" height="30">Para salir</a>
+  <a href="#luna"><img src="img/luna.webp" alt="" width="30" height="30">Para casa</a>
+  <button type="button" class="ir-buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.500 15.500L21 21"/></svg>Buscar</button>
+  <button type="button" class="abrir-pedido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1.200 12.500H5.200zM8.500 8V6.500a3.500 3.500 0 0 1 7 0V8"/></svg>Mi pedido<span class="cuenta" data-cuenta>0</span></button>
+</nav>
+
+<dialog id="como-instalar" aria-labelledby="t-instalar">
+  <div class="pedido-cabeza">
+    <h2 id="t-instalar">Instalar LOLU</h2>
+    <button class="cerrar" type="button" aria-label="Cerrar">&times;</button>
+  </div>
+  <ol class="pasos-ios" hidden>
+    <li>Abrí esta página en Safari.</li>
+    <li>Tocá el botón Compartir, el cuadrado con una flecha hacia arriba.</li>
+    <li>Elegí "Agregar a inicio" y después "Agregar".</li>
+  </ol>
+  <ol class="pasos-android">
+    <li>Abrí esta página en Chrome.</li>
+    <li>Tocá el menú de los tres puntos, arriba a la derecha.</li>
+    <li>Elegí "Instalar app" o "Agregar a la pantalla principal".</li>
+  </ol>
+  <p>Si llegaste desde Instagram o WhatsApp, abrila primero en el navegador.</p>
+</dialog>
+
 <dialog id="pedido" aria-labelledby="t-pedido">
   <div class="pedido-cabeza">
     <h2 id="t-pedido">Mi pedido</h2>
@@ -108,7 +137,7 @@
     <ul id="pedido-lista"></ul>
     <label class="regalo"><input type="checkbox" id="es-regalo"> Es para regalar</label>
     <p id="pedido-total"></p>
-    <a class="boton boton-grande" id="enviar" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+    <div class="envio"><a class="boton boton-grande" id="enviar" target="_blank" rel="noopener">Enviar por WhatsApp</a></div>
   </div>
 </dialog>
 

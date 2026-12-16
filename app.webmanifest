@@ -1,0 +1,22 @@
+{
+  "name": "LOLU, la regalería de Lola y Luna",
+  "short_name": "LOLU",
+  "description": "Elegí regalos, armá tu pedido y mandalo por WhatsApp.",
+  "lang": "es-UY",
+  "id": "/lolu/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#DB0A70",
+  "theme_color": "#A8004F",
+  "categories": ["shopping"],
+  "icons": [
+    { "src": "img/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icono-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Mi pedido", "url": "./?ver=pedido", "icons": [{ "src": "img/icono-192.png", "sizes": "192x192" }] }
+  ]
+}

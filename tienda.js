@@ -59,7 +59,7 @@
       b.textContent = cant ? `Agregar otro (${cant})` : "Agregar";
     }
     const n = Object.values(pedido).reduce((s, v) => s + v.cant, 0);
-    $("[data-cuenta]").textContent = n;
+    for (const c of document.querySelectorAll("[data-cuenta]")) { c.textContent = n; c.classList.toggle("vacia", !n); }
   }
 
   // ---- Panel del pedido ----
@@ -127,6 +127,13 @@
     } else if (e.target.closest(".abrir-pedido")) {
       dibujarPedido();
       panel.showModal();
+    } else if (e.target.closest(".ir-buscar")) {
+      $(".buscador").scrollIntoView();
+      $("#buscar").focus({ preventScroll: true });
+    } else if (e.target.closest(".instalar")) {
+      instalar();
+    } else if (e.target.closest("#como-instalar .cerrar")) {
+      $("#como-instalar").close();
     } else if (e.target.closest(".cerrar") || e.target === panel && e.clientX < panel.getBoundingClientRect().left) {
       panel.close();
     } else if (e.target.closest(".cerrar-y-ver")) {
@@ -165,5 +172,22 @@
   if (TIENDA.horario) datos.push(seguro(TIENDA.horario));
   $("#datos-contacto").innerHTML = (datos.length ? datos : ["La regalería de Lola y Luna"]).map((d) => `<li>${d}</li>`).join("");
 
+  // ---- Instalar como app ----
+  const esIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const yaInstalada = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const botonInstalar = $(".instalar");
+  let permiso = null;
+  botonInstalar.hidden = yaInstalada || !(esIOS || /Android/i.test(navigator.userAgent));
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); permiso = e; botonInstalar.hidden = false; });
+  addEventListener("appinstalled", () => { permiso = null; botonInstalar.hidden = true; avisar("LOLU quedó instalada en tu celular"); });
+  async function instalar() {
+    if (permiso) { const p = permiso; permiso = null; await p.prompt(); return; }
+    $(".pasos-ios").hidden = !esIOS;
+    $(".pasos-android").hidden = esIOS;
+    $("#como-instalar").showModal();
+  }
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { /* la tienda funciona igual */ });
+
   dibujarEstantes();
+  if (new URLSearchParams(location.search).get("ver") === "pedido") { dibujarPedido(); panel.showModal(); }
 })();
