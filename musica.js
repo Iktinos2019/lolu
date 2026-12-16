@@ -23,11 +23,12 @@
   const barra = document.querySelector(".barra");
   (barra.querySelector("nav") || barra.querySelector(".marca")).after(boton);
 
+  let sinCancion = false;   // sin internet no hay canción, pero el botón igual calla los sonidos
   // El botón muestra lo que pasa de verdad: si todavía no suena, ofrece encenderla
   const mostrar = () => {
-    const suena = !audio.paused;
+    const suena = sinCancion ? querida : !audio.paused;
     boton.classList.toggle("suena", suena);
-    boton.title = suena ? "Apagar la música" : "Encender la música";
+    boton.title = suena ? "Apagar música y sonidos" : "Encender música y sonidos";
     boton.setAttribute("aria-label", boton.title);
   };
   audio.addEventListener("play", mostrar);
@@ -38,18 +39,20 @@
   const sonar = async () => {
     if (!querida || document.hidden) return;
     try {
+      if (audio.error) audio.load();
       await audio.play();
+      sinCancion = false;
       soltar();
       if (!querida || document.hidden) audio.pause();
-    } catch { /* falta el primer toque, o no hay internet */ }
+    } catch (e) { if (e.name === "NotSupportedError") sinCancion = true; /* si no, falta el primer toque */ }
     mostrar();
   };
   function alTocar(e) { if (!boton.contains(e.target)) sonar(); }
 
   boton.addEventListener("click", () => {
-    querida = audio.paused;
+    querida = sinCancion ? !querida : audio.paused;
     usar(local, (d) => querida ? d.removeItem(APAGADA) : d.setItem(APAGADA, "si"));
-    if (querida) sonar(); else { soltar(); audio.pause(); }
+    if (querida) sonar(); else { soltar(); audio.pause(); mostrar(); }
   });
 
   // Se calla al salir de la app o ir a WhatsApp, y sigue al volver
@@ -57,6 +60,7 @@
   addEventListener("pagehide", () => { usar(sesion, (d) => d.setItem(MINUTO, audio.currentTime)); audio.pause(); });
   addEventListener("pageshow", (e) => { if (e.persisted) sonar(); });
 
+  window.LoluMusica = { apagada: () => !querida };   // los sonidos de los botones la consultan
   mostrar();
   if (querida) { for (const t of TOQUES) addEventListener(t, alTocar, true); sonar(); }
 })();
