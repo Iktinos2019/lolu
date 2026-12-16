@@ -37,7 +37,7 @@
       caja.closest(".pared").hidden = lista.length === 0;
       caja.innerHTML = lista.map((p) => `
         <article class="producto">
-          <div class="producto-vista">${vista(p)}</div>
+          <div class="producto-vista"${Escenas.tiene(p.id) ? ` data-escena="${seguro(p.id)}"` : ""}>${vista(p)}</div>
           <div class="tabla"></div>
           <div class="etiqueta">
             <h3>${seguro(p.nombre)}</h3>
@@ -51,6 +51,7 @@
     vacio.hidden = total > 0;
     vacio.textContent = total ? "" : `No encontramos "${filtro.trim()}". Probá con otra palabra o preguntanos por WhatsApp.`;
     marcarAgregados();
+    Escenas.observar();
   }
 
   function marcarAgregados() {
