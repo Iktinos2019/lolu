@@ -1,8 +1,9 @@
 /* LOLU sin conexion. Siempre busca primero la version publicada; si no hay internet usa la copia.
    No hace falta cambiar nada aca al publicar productos o precios. */
-const CACHE = "lolu-v1";
-const BASE = ["./", "estilos.css", "productos.js", "dibujos.js", "tienda.js", "app.webmanifest",
-  "img/logo.webp", "img/lolu-portada.webp", "img/lola.webp", "img/luna.webp", "img/pared.webp", "img/madera.webp", "img/icono-192.png"];
+const CACHE = "lolu-v2";
+const BASE = ["./", "estilos.css", "productos.js", "dibujos.js", "tienda.js", "api.js", "app.webmanifest",
+  "cuenta.html", "cuenta.css", "cuenta.js", "comun.js", "admin.html", "admin.js",
+  "img/logo.webp", "img/portada-navidad.webp", "img/lola.webp", "img/luna.webp", "img/pared.webp", "img/madera.webp", "img/icono-192.png"];
 
 const guardarBase = async () => {
   const c = await caches.open(CACHE);
@@ -17,10 +18,12 @@ self.addEventListener("activate", (e) => e.waitUntil((async () => {
   await self.clients.claim();
 })()));
 
+// Cada pagina se guarda por su direccion, sin lo que viene despues del signo de pregunta
+const claveDe = (req) => req.mode === "navigate" ? req.url.split(/[?#]/)[0].replace(/index\.html$/, "") : req;
 const copia = (req) => caches.open(CACHE).then((c) => c.match(req, { ignoreSearch: true }));
 const traer = async (req, opciones) => {
   const r = await fetch(req, opciones);
-  if (r.ok) { const c = await caches.open(CACHE); await c.put(req.mode === "navigate" ? "./" : req, r.clone()); }
+  if (r.ok) { const c = await caches.open(CACHE); await c.put(claveDe(req), r.clone()); }
   return r;
 };
 
@@ -42,7 +45,7 @@ self.addEventListener("fetch", (e) => {
   }
 
   // Pagina, productos y precios: primero internet, con 4 segundos de paciencia
-  const clave = req.mode === "navigate" ? "./" : req;
+  const clave = claveDe(req);
   const red = traer(req, req.mode === "navigate" ? undefined : { cache: "no-cache" });
   e.waitUntil(red.catch(() => {}));
   e.respondWith((async () => {

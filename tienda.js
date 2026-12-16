@@ -87,6 +87,7 @@
       conPrecio.length === 0 ? "Te pasamos los precios por WhatsApp."
       : conPrecio.length === ids.length ? `Total: ${pesos(total)}`
       : `Total: ${pesos(total)}, más los productos a consultar.`;
+    avisoPuntos();
     actualizarEnlace();
   }
 
@@ -95,9 +96,46 @@
       const p = porId.get(id), nota = v.nota.trim();
       return `• ${v.cant} x ${p.nombre}${nota ? ` (${nota})` : ""}${p.precio != null ? `: ${pesos(p.precio * v.cant)}` : ""}`;
     });
-    const texto = ["¡Hola LOLU! Quiero hacer este pedido:", ...lineas,
+    const conCuenta = LOLU.activa && LOLU.sesion();
+    const texto = [`¡Hola LOLU! Quiero hacer este pedido${conCuenta ? ` (${codigoPedido()})` : ""}:`, ...lineas,
       ...($("#es-regalo").checked ? ["", "Es para regalar."] : [])].join("\n");
     $("#enviar").href = `${enlaceWa}?text=${encodeURIComponent(texto)}`;
+  }
+
+  // ---- Pedido registrado en la cuenta, para sumar puntos cuando se confirma el pago ----
+  const CODIGO = "lolu-codigo", BANDEJA = "lolu-por-enviar";
+  const leerDato = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+  const ponerDato = (k, v) => { try { v ? localStorage.setItem(k, JSON.stringify(v)) : localStorage.removeItem(k); } catch { /* sin almacenamiento */ } };
+  function codigoPedido() {
+    const c = leerDato(CODIGO), yo = LOLU.sesion().id;
+    if (c && c.de === yo && Date.now() - c.desde < 12 * 3600e3) return c.codigo;
+    const letras = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    const codigo = "L-" + [...crypto.getRandomValues(new Uint8Array(6))].map((n) => letras[n % letras.length]).join("");
+    ponerDato(CODIGO, { codigo, de: yo, desde: Date.now() });
+    return codigo;
+  }
+  // Queda en la bandeja hasta que la base lo recibe: si se corta internet, se reintenta al volver
+  async function mandarBandeja() {
+    const b = leerDato(BANDEJA);
+    if (!b || !LOLU.activa || LOLU.sesion()?.id !== b.de) return;
+    try {
+      await LOLU.hacer("crear_pedido", b.datos, { keepalive: true });
+      if (leerDato(BANDEJA)?.sello === b.sello) ponerDato(BANDEJA, null);
+    } catch (e) { if (e.estado >= 400 && e.estado < 500 && ![401, 429].includes(e.estado)) ponerDato(BANDEJA, null); }
+  }
+  function registrarPedido() {
+    if (!LOLU.activa || !LOLU.sesion()) return;
+    ponerDato(BANDEJA, { de: LOLU.sesion().id, sello: Date.now(), datos: {
+      p_codigo: codigoPedido(), p_regalo: $("#es-regalo").checked,
+      p_items: Object.entries(pedido).map(([id, v]) => ({ nombre: porId.get(id).nombre, cant: v.cant, nota: v.nota.trim() })) } });
+    mandarBandeja();
+  }
+  function avisoPuntos() {
+    const p = $("#pedido-puntos");
+    p.hidden = !LOLU.activa;
+    p.innerHTML = LOLU.activa && LOLU.sesion()
+      ? "Este pedido queda en tu cuenta. Sumás los puntos cuando confirmamos el pago."
+      : `<a href="cuenta.html">Entrá o creá tu cuenta</a> antes de enviar, así esta compra te suma puntos.`;
   }
 
   function cambiar(id, delta) {
@@ -159,6 +197,22 @@
     actualizarEnlace();
   });
   $("#es-regalo").addEventListener("change", actualizarEnlace);
+  $("#enviar").addEventListener("click", registrarPedido);
+  $("#vaciar").addEventListener("click", () => {
+    pedido = {};
+    guardar();
+    ponerDato(CODIGO, null);
+    $("#es-regalo").checked = false;
+    marcarAgregados();
+    dibujarPedido();
+    $("#pedido .cerrar").focus();
+  });
+  addEventListener("online", mandarBandeja);
+  if (LOLU.activa) {
+    for (const e of document.querySelectorAll(".con-cuenta")) e.hidden = false;
+    $(".fichas").classList.add("cinco");
+    mandarBandeja();
+  }
   $("#buscar").addEventListener("input", (e) => dibujarEstantes(e.target.value));
   // Los enlaces a un estante escondido por la búsqueda lo vuelven a mostrar
   for (const a of document.querySelectorAll('a[href="#lola"], a[href="#luna"]'))

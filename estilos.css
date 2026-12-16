@@ -61,8 +61,8 @@ h1, h2 { font-family: var(--titulo); font-weight: 800; line-height: 1.02; letter
 .portada-texto > p { margin-top: 22px; max-width: 34ch; font-size: 1.3rem; line-height: 1.45; }
 .portada-foto {
   height: clamp(640px, 100vh - 70px, 960px); width: auto; clip-path: inset(0 0 4px);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 13%, #000 92%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 13%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
 }
 .puertas { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 36px; }
 .puerta {
@@ -146,7 +146,10 @@ dialog::backdrop { background: rgb(60 5 30 / .6); }
 #pedido-lista input::placeholder { color: #6E616B; }
 .regalo { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; cursor: pointer; }
 .regalo input { width: 24px; height: 24px; accent-color: var(--magenta); }
-#pedido-total { margin: 10px 0 20px; }
+#pedido-total { margin: 10px 0 14px; }
+#pedido-puntos { margin-bottom: 14px; padding: 12px 14px; border-radius: 10px; background: var(--pared-lola); }
+#pedido-puntos a { color: inherit; font-weight: 700; }
+.vaciar { min-height: 44px; padding: 0; border: 0; background: none; color: var(--magenta-osc); font: 600 1rem/1 var(--texto); text-decoration: underline; cursor: pointer; }
 .envio { position: sticky; bottom: -24px; margin: 0 -24px -24px; padding: 12px 24px calc(22px + env(safe-area-inset-bottom)); background: #fff; }
 #enviar { width: 100%; }
 
@@ -203,6 +206,7 @@ dialog::backdrop { background: rgb(60 5 30 / .6); }
     padding: 0; border: 0; border-radius: 12px; background: none; color: var(--tinta); font: 600 .8125rem/1 var(--texto); text-decoration: none;
   }
   .fichas > :active { background: #FFE3F0; }
+  .fichas.cinco { grid-template-columns: repeat(5, 1fr); }
   .fichas img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; object-position: top; background: var(--pared-luna); }
   .fichas svg { width: 30px; height: 30px; padding: 2px; fill: none; stroke: var(--magenta); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   .fichas .cuenta { position: absolute; top: 0; left: calc(50% + 5px); min-width: 22px; padding: 4px 5px; border-radius: 11px; background: var(--magenta); color: #fff; font-size: .8125rem; font-weight: 700; }

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panel de LOLU</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#A8004F">
+<link rel="icon" type="image/png" href="img/icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="cuenta.css">
+</head>
+<body class="pagina-cuenta pagina-panel">
+<header class="barra">
+  <a class="marca" href="./" aria-label="LOLU, ir a la tienda"><img src="img/logo.webp" alt="" width="1200" height="610"></a>
+  <button class="boton" id="salir" type="button" hidden>Cerrar sesión</button>
+</header>
+
+<main class="hoja">
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <section id="entrada" hidden>
+    <h1>Panel de LOLU</h1>
+    <form id="f-entrar" class="caja angosta">
+      <label>Correo <input name="correo" type="email" autocomplete="email" required></label>
+      <label>Contraseña <input name="contra" type="password" autocomplete="current-password" required></label>
+      <button class="boton boton-grande">Entrar</button>
+    </form>
+  </section>
+
+  <section id="adentro" hidden>
+    <nav class="solapas" aria-label="Secciones del panel">
+      <button type="button" data-ver="resumen" aria-current="page">Resumen</button>
+      <button type="button" data-ver="pedidos">Pedidos</button>
+      <button type="button" data-ver="clientes">Clientes</button>
+      <button type="button" data-ver="sorteos">Sorteos</button>
+    </nav>
+
+    <div id="v-resumen">
+      <div class="fila titulo"><h1>Resumen</h1>
+        <label>Período <select id="periodo"><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="90">Últimos 90 días</option><option value="365">Último año</option></select></label>
+      </div>
+      <dl id="cifras" class="cifras"></dl>
+      <figure class="caja grafico">
+        <figcaption id="g-titulo">Ventas por día</figcaption>
+        <div id="g-ventas"></div>
+        <details><summary>Ver como tabla</summary><div id="g-tabla"></div></details>
+      </figure>
+      <div class="dos">
+        <section class="caja"><h2>Lo más pedido</h2><ol id="productos" class="barras"></ol></section>
+        <section class="caja"><h2>Quiénes más compraron</h2><ol id="mejores" class="barras"></ol></section>
+      </div>
+    </div>
+
+    <div id="v-pedidos" hidden>
+      <div class="fila titulo"><h1>Pedidos</h1>
+        <label>Mostrar <select id="filtro"><option value="pendiente">Pendientes</option><option value="confirmado">Confirmados</option><option value="anulado">Anulados</option></select></label>
+      </div>
+      <details class="caja"><summary>Registrar una venta que no vino por la app</summary>
+        <form id="f-venta">
+          <label>Cliente <select name="cliente"><option value="">Sin cuenta (no suma puntos)</option></select></label>
+          <label>Qué compró <input name="detalle" maxlength="80"></label>
+          <label>Monto cobrado <input name="monto" type="number" inputmode="decimal" min="1" step="0.01" required></label>
+          <button class="boton">Registrar venta</button>
+        </form>
+      </details>
+      <ul id="pedidos" class="lista"></ul>
+    </div>
+
+    <div id="v-clientes" hidden>
+      <div class="fila titulo"><h1>Clientes</h1><label>Buscar <input id="buscar-cliente" type="search" autocomplete="off"></label></div>
+      <ul id="clientes" class="lista"></ul>
+    </div>
+
+    <div id="v-sorteos" hidden>
+      <h1>Sorteos y puntos</h1>
+      <div class="dos">
+        <form id="f-sorteo" class="caja"><h2>Nuevo sorteo</h2>
+          <label>Nombre <input name="titulo" maxlength="80" placeholder="Sorteo de verano" required></label>
+          <label>Premio <input name="premio" maxlength="300" placeholder="Vaso térmico con funda" required></label>
+          <label>Puntos por número <input name="costo" type="number" inputmode="numeric" min="1" value="10" required></label>
+          <label>Cierra <input name="termina" type="datetime-local" required></label>
+          <button class="boton">Crear sorteo</button>
+        </form>
+        <form id="f-valor" class="caja"><h2>Valor del punto</h2>
+          <label>Pesos de compra por cada punto <input name="pesos" type="number" inputmode="numeric" min="1" required></label>
+          <p class="dato">Se aplica a las compras que confirmes desde ahora.</p>
+          <button class="boton">Guardar valor</button>
+        </form>
+      </div>
+      <div id="sorteos" class="lista"></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="puntos" class="chico">
+  <form id="f-puntos"><h2>Ajustar puntos</h2><p id="p-quien"></p>
+    <label>Puntos, con menos para restar <input name="puntos" type="number" step="1" required></label>
+    <label>Motivo, lo ve el cliente <input name="motivo" maxlength="160" required></label>
+    <div class="final"><button type="button" class="suave" id="p-volver">Volver</button><button class="boton">Guardar puntos</button></div>
+  </form>
+</dialog>
+<dialog id="confirmar" class="chico">
+  <h2 id="c-titulo"></h2>
+  <p id="c-texto"></p>
+  <div class="final"><button type="button" class="suave" value="no">Volver</button><button type="button" class="boton" value="si"></button></div>
+</dialog>
+<div id="aviso" role="status" aria-live="polite"></div>
+
+<script src="api.js"></script>
+<script src="comun.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

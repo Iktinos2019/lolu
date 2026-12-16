@@ -27,6 +27,7 @@
     <a href="#lola">Para salir</a>
     <a href="#luna">Para la casa y para vos</a>
     <a href="#comprar">Cómo comprar</a>
+    <a href="cuenta.html" class="con-cuenta" hidden>Mi cuenta</a>
   </nav>
   <button class="boton instalar" type="button" hidden>Instalar app</button>
   <button class="boton abrir-pedido" type="button">Mi pedido <span class="cuenta" data-cuenta>0</span></button>
@@ -42,8 +43,8 @@
         <a class="puerta" href="#luna"><img src="img/luna.webp" alt="" width="72" height="72"><span><b>Luna</b> Para la casa y para vos</span></a>
       </div>
     </div>
-    <img class="portada-foto" src="img/lolu-portada.webp" width="1103" height="2000" fetchpriority="high"
-         alt="Cartel verde de LOLU Ventas. Debajo, una mujer tira un beso junto a Lola, una caniche negra, y Luna, una gatita tricolor.">
+    <img class="portada-foto" src="img/portada-navidad.webp" width="941" height="1672" fetchpriority="high"
+         alt="Cartel verde de LOLU Ventas en Navidad. Una mujer con gorro navideño muestra un vaso térmico lila. Lola, la caniche negra, sostiene otro rosado y Luna, la gatita tricolor, quiere alcanzarlo.">
   </section>
 
   <div class="buscador">
@@ -103,6 +104,7 @@
   <a href="#luna"><img src="img/luna.webp" alt="" width="30" height="30">Para casa</a>
   <button type="button" class="ir-buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.500 15.500L21 21"/></svg>Buscar</button>
   <button type="button" class="abrir-pedido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1.200 12.500H5.200zM8.500 8V6.500a3.500 3.500 0 0 1 7 0V8"/></svg>Mi pedido<span class="cuenta" data-cuenta>0</span></button>
+  <a href="cuenta.html" class="con-cuenta" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M4 21c.6-4.600 3.800-7 8-7s7.400 2.400 8 7"/></svg>Mi cuenta</a>
 </nav>
 
 <dialog id="como-instalar" aria-labelledby="t-instalar">
@@ -137,6 +139,8 @@
     <ul id="pedido-lista"></ul>
     <label class="regalo"><input type="checkbox" id="es-regalo"> Es para regalar</label>
     <p id="pedido-total"></p>
+    <p id="pedido-puntos" hidden></p>
+    <button type="button" class="vaciar" id="vaciar">Vaciar pedido</button>
     <div class="envio"><a class="boton boton-grande" id="enviar" target="_blank" rel="noopener">Enviar por WhatsApp</a></div>
   </div>
 </dialog>
@@ -145,6 +149,7 @@
 
 <script src="productos.js"></script>
 <script src="dibujos.js"></script>
+<script src="api.js"></script>
 <script src="tienda.js"></script>
 </body>
 </html>

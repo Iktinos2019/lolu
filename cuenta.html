@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es-UY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi cuenta en LOLU</title>
+<meta name="description" content="Tus puntos, tus pedidos y los sorteos de LOLU.">
+<meta name="theme-color" content="#A8004F">
+<link rel="icon" type="image/png" href="img/icono-192.png">
+<link rel="apple-touch-icon" href="img/icono-180.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="cuenta.css">
+</head>
+<body class="pagina-cuenta">
+<header class="barra">
+  <a class="marca" href="./" aria-label="LOLU, volver a la tienda"><img src="img/logo.webp" alt="" width="1200" height="610"></a>
+  <a class="boton" href="./">Ver la tienda</a>
+</header>
+
+<main class="hoja">
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <section id="entrada" hidden>
+    <img class="saludo" src="img/lola.webp" alt="" width="474" height="640">
+    <h1>Sumá puntos y participá en los sorteos</h1>
+    <p class="centro">Cada compra confirmada te da puntos. Los cambiás por números para ganar regalos.</p>
+    <div class="cajas">
+      <form id="f-entrar" class="caja">
+        <h2>Ya tengo cuenta</h2>
+        <label>Correo <input name="correo" type="email" autocomplete="email" required></label>
+        <label>Contraseña <input name="contra" type="password" autocomplete="current-password" required></label>
+        <button class="boton boton-grande">Entrar</button>
+        <p><a id="olvide" target="_blank" rel="noopener">Olvidé mi contraseña</a></p>
+      </form>
+      <form id="f-crear" class="caja">
+        <h2>Crear cuenta</h2>
+        <label>Nombre y apellido <input name="nombre" autocomplete="name" maxlength="80" required></label>
+        <label>Celular <input name="telefono" type="tel" autocomplete="tel" maxlength="30" pattern="[0-9 +\-]{8,30}" title="Solo números, por ejemplo 099 123 456" required></label>
+        <label>Correo <input name="correo" type="email" autocomplete="email" required></label>
+        <label>Contraseña, 8 caracteres o más <input name="contra" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label class="tilde"><input name="acepto" type="checkbox" required> <span>Acepto que LOLU guarde estos datos para mis pedidos, puntos y sorteos. Puedo borrar mi cuenta cuando quiera.</span></label>
+        <button class="boton boton-grande">Crear mi cuenta</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="adentro" hidden>
+    <div class="saldo">
+      <img src="img/luna.webp" alt="" width="474" height="640">
+      <div>
+        <h1 id="hola"></h1>
+        <p><strong id="puntos">0</strong> <span id="puntos-texto">puntos</span></p>
+        <p id="regla"></p>
+      </div>
+    </div>
+    <p id="ir-panel" hidden><a class="boton" href="admin.html">Abrir el panel de administración</a></p>
+
+    <h2>Sorteos</h2>
+    <div id="sorteos" class="lista"></div>
+
+    <h2>Mis pedidos</h2>
+    <ul id="pedidos" class="lista"></ul>
+
+    <h2>Movimientos de puntos</h2>
+    <ul id="movimientos" class="renglones"></ul>
+
+    <h2>Mis datos</h2>
+    <form id="f-datos" class="caja">
+      <label>Nombre y apellido <input name="nombre" autocomplete="name" maxlength="80" required></label>
+      <label>Celular <input name="telefono" type="tel" autocomplete="tel" maxlength="30" required></label>
+      <button class="boton">Guardar mis datos</button>
+    </form>
+    <div class="final">
+      <button type="button" class="suave" id="salir">Cerrar sesión</button>
+      <button type="button" class="suave" id="borrar">Borrar mi cuenta</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="confirmar" class="chico">
+  <h2 id="c-titulo"></h2>
+  <p id="c-texto"></p>
+  <div class="final"><button type="button" class="suave" value="no">Volver</button><button type="button" class="boton" value="si"></button></div>
+</dialog>
+<div id="aviso" role="status" aria-live="polite"></div>
+
+<script src="productos.js"></script>
+<script src="api.js"></script>
+<script src="comun.js"></script>
+<script src="cuenta.js"></script>
+</body>
+</html>
