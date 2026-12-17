@@ -2,6 +2,8 @@
   const { seguro, pesos, fecha } = LOLU;
   const puntos = (n) => `${n.toLocaleString("es-UY")} ${Math.abs(n) === 1 ? "punto" : "puntos"}`;
   let saldo = 0;
+  const DATOS = ["nombre", "telefono", "direccion", "localidad", "departamento"];
+  const datosDe = (d) => Object.fromEntries(DATOS.map((k) => [k, d[k].trim()]));
 
   const cuentaWa = TIENDA.whatsapp.replace(/^@/, "");
   $("#olvide").href = `https://wa.me/${cuentaWa}?text=${encodeURIComponent("¡Hola LOLU! Olvidé la contraseña de mi cuenta.")}`;
@@ -26,7 +28,7 @@
     const yo = LOLU.sesion().id;
     try {
       const [perfil, total, ajustes, sorteos, pedidos, movimientos, admin] = await Promise.all([
-        LOLU.leerTabla(`perfiles?id=eq.${yo}&select=nombre,telefono`),
+        LOLU.leerTabla(`perfiles?id=eq.${yo}&select=${DATOS}`),
         LOLU.hacer("mi_saldo"),
         LOLU.leerTabla("ajustes?select=pesos_por_punto"),
         LOLU.hacer("sorteos_publicos"),
@@ -42,8 +44,7 @@
       $("#regla").textContent = `Sumás 1 punto cada ${pesos(ajustes[0].pesos_por_punto)} de compra.`;
       $("#ir-panel").hidden = !admin;
       const f = $("#f-datos");
-      f.nombre.value = perfil[0].nombre;
-      f.telefono.value = perfil[0].telefono;
+      for (const k of DATOS) f[k].value = perfil[0][k];
       verSorteos(sorteos);
       verPedidos(pedidos);
       $("#movimientos").innerHTML = movimientos.map((m) =>
@@ -83,13 +84,13 @@
 
   alEnviar("#f-entrar", async (d, f) => { await LOLU.entrar(d.correo.trim(), d.contra); f.reset(); pantalla(); });
   alEnviar("#f-crear", async (d, f) => {
-    const s = await LOLU.registrar(d.correo.trim(), d.contra, { nombre: d.nombre.trim(), telefono: d.telefono.trim() });
+    const s = await LOLU.registrar(d.correo.trim(), d.contra, datosDe(d));
     f.reset();
     if (s) { pantalla(); if (!para) { avisar("Tu cuenta está lista"); scrollTo(0, 0); } }
     else avisar("Te mandamos un correo para confirmar la cuenta");
   });
   alEnviar("#f-datos", async (d) => {
-    await LOLU.cambiarTabla(`perfiles?id=eq.${LOLU.sesion().id}`, { nombre: d.nombre.trim(), telefono: d.telefono.trim() });
+    await LOLU.cambiarTabla(`perfiles?id=eq.${LOLU.sesion().id}`, datosDe(d));
     avisar("Guardamos tus datos");
     cargar();
   });

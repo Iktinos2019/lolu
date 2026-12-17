@@ -38,11 +38,14 @@
       </form>
       <form id="f-crear" class="caja">
         <h2>Crear cuenta</h2>
-        <label>Nombre y apellido <input name="nombre" autocomplete="name" maxlength="80" required></label>
+        <label>Nombre y apellido <input name="nombre" autocomplete="name" maxlength="80" pattern="\s*\S+\s+\S.*" title="Nombre y apellido, por ejemplo Ana Pérez" required></label>
         <label>Celular <input name="telefono" type="tel" autocomplete="tel" maxlength="30" pattern="[0-9 +\-]{8,30}" title="Solo números, por ejemplo 099 123 456" required></label>
+        <label>Dirección para los envíos <input name="direccion" autocomplete="street-address" maxlength="160" placeholder="Calle, número y apartamento" required></label>
+        <label>Ciudad o barrio <input name="localidad" autocomplete="address-level2" maxlength="80" required></label>
+        <label>Departamento <select name="departamento" autocomplete="address-level1" required><option value="">Elegí uno</option><option>Artigas</option><option>Canelones</option><option>Cerro Largo</option><option>Colonia</option><option>Durazno</option><option>Flores</option><option>Florida</option><option>Lavalleja</option><option>Maldonado</option><option>Montevideo</option><option>Paysandú</option><option>Río Negro</option><option>Rivera</option><option>Rocha</option><option>Salto</option><option>San José</option><option>Soriano</option><option>Tacuarembó</option><option>Treinta y Tres</option></select></label>
         <label>Correo <input name="correo" type="email" autocomplete="email" required></label>
         <label>Contraseña, 8 caracteres o más <input name="contra" type="password" autocomplete="new-password" minlength="8" required></label>
-        <label class="tilde"><input name="acepto" type="checkbox" required> <span>Acepto que LOLU guarde estos datos para mis pedidos, puntos y sorteos. Puedo borrar mi cuenta cuando quiera.</span></label>
+        <label class="tilde"><input name="acepto" type="checkbox" required> <span>Acepto que LOLU guarde estos datos para mis pedidos, envíos, puntos y sorteos. Puedo borrar mi cuenta cuando quiera.</span></label>
         <button class="boton boton-grande">Crear mi cuenta</button>
       </form>
     </div>
@@ -70,8 +73,11 @@
 
     <h2>Mis datos</h2>
     <form id="f-datos" class="caja">
-      <label>Nombre y apellido <input name="nombre" autocomplete="name" maxlength="80" required></label>
+      <label>Nombre y apellido <input name="nombre" autocomplete="name" maxlength="80" pattern="\s*\S+\s+\S.*" title="Nombre y apellido, por ejemplo Ana Pérez" required></label>
       <label>Celular <input name="telefono" type="tel" autocomplete="tel" maxlength="30" required></label>
+      <label>Dirección para los envíos <input name="direccion" autocomplete="street-address" maxlength="160" placeholder="Calle, número y apartamento" required></label>
+      <label>Ciudad o barrio <input name="localidad" autocomplete="address-level2" maxlength="80" required></label>
+      <label>Departamento <select name="departamento" autocomplete="address-level1" required><option value="">Elegí uno</option><option>Artigas</option><option>Canelones</option><option>Cerro Largo</option><option>Colonia</option><option>Durazno</option><option>Flores</option><option>Florida</option><option>Lavalleja</option><option>Maldonado</option><option>Montevideo</option><option>Paysandú</option><option>Río Negro</option><option>Rivera</option><option>Rocha</option><option>Salto</option><option>San José</option><option>Soriano</option><option>Tacuarembó</option><option>Treinta y Tres</option></select></label>
       <button class="boton">Guardar mis datos</button>
     </form>
     <div class="final">

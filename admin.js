@@ -11,6 +11,7 @@
     const d = tel.replace(/\D/g, "");
     return d ? `https://wa.me/${/^0?9\d{7}$/.test(d) ? "598" + d.replace(/^0/, "") : d}` : "";
   };
+  const envio = (p) => p?.direccion ? `<p><b>Envío:</b> ${seguro([p.direccion, p.localidad, p.departamento].filter(Boolean).join(", "))}</p>` : `<p class="dato">Sin dirección cargada</p>`;
   const contacto = (tel) => tel ? `<a href="${wa(tel)}" target="_blank" rel="noopener">${seguro(tel)}</a>` : "";
 
   async function pantalla() {
@@ -132,12 +133,13 @@
       </form></details>`;
   async function verPedidos() {
     const estado = $("#filtro").value;
-    const filas = await LOLU.leerTabla(`pedidos?estado=eq.${estado}&select=id,codigo,items,regalo,estado,monto,puntos,creado,perfiles(nombre,telefono)&order=creado.desc&limit=100`);
+    const filas = await LOLU.leerTabla(`pedidos?estado=eq.${estado}&select=id,codigo,items,regalo,estado,monto,puntos,creado,perfiles(nombre,telefono,direccion,localidad,departamento)&order=creado.desc&limit=100`);
     pedidos = filas;
     const mandados = links();
     lista("#pedidos", filas.map((p) => `<li class="caja" data-id="${p.id}" data-codigo="${seguro(p.codigo)}">
       <div class="fila"><b>${seguro(p.perfiles?.nombre || "Sin cuenta")}</b><span class="dato">${seguro(p.codigo)}</span></div>
       <p>${seguro(detallePedido(p))}</p>
+      ${p.perfiles ? envio(p.perfiles) : ""}
       <p class="dato">${fecha(p.creado, true)} ${contacto(p.perfiles?.telefono || "")}</p>
       ${p.estado === "pendiente" ? `${formHandy(mandados[p.id])}<form class="cobro"><label>Monto cobrado <input name="monto" type="number" inputmode="decimal" min="1" step="0.01" value="${seguro(mandados[p.id]?.monto)}" required></label><button class="boton">Confirmar pago</button></form>` : ""}
       ${p.estado === "confirmado" ? `<p><b>${pesos(p.monto)}</b>, sumó ${num(p.puntos)} puntos</p>` : ""}
@@ -190,7 +192,9 @@
 
   // ---------- Clientes ----------
   async function cargarClientes() {
-    clientes = await LOLU.hacer("lista_clientes");
+    const [filas, direcciones] = await Promise.all([LOLU.hacer("lista_clientes"), LOLU.leerTabla("perfiles?select=id,direccion,localidad,departamento")]);
+    const porId = new Map(direcciones.map((d) => [d.id, d]));
+    clientes = filas.map((c) => ({ ...c, ...porId.get(c.id) }));
     $("#f-venta").cliente.innerHTML = `<option value="">Sin cuenta (no suma puntos)</option>` +
       [...clientes].sort((a, b) => a.nombre.localeCompare(b.nombre)).map((c) => `<option value="${c.id}">${seguro(c.nombre)}, ${seguro(c.telefono || c.correo)}</option>`).join("");
   }
@@ -199,6 +203,7 @@
     lista("#clientes", clientes.filter((c) => `${c.nombre} ${c.telefono} ${c.correo}`.toLowerCase().includes(q)).map((c) => `<li class="caja">
       <div class="fila"><b>${seguro(c.nombre)}</b><b>${num(c.saldo)} puntos</b></div>
       <p class="dato">${contacto(c.telefono)} ${seguro(c.correo)}</p>
+      ${envio(c)}
       <p>${c.compras ? `${num(c.compras)} ${c.compras === 1 ? "compra" : "compras"} por ${pesos(c.gastado)}. La última, el ${fecha(c.ultima)}` : "Todavía no compró"}. Cliente desde el ${fecha(c.creado)}.</p>
       <button type="button" class="suave" data-puntos="${c.id}">Ajustar puntos</button></li>`),
       clientes.length ? "Nadie coincide con esa búsqueda." : "Todavía no se registró nadie.");
