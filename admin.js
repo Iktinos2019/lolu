@@ -9,7 +9,7 @@
   // 099 123 456 -> 59899123456, para abrir el chat
   const wa = (tel) => {
     const d = tel.replace(/\D/g, "");
-    return d ? `https://wa.me/${d.startsWith("0") ? "598" + d.slice(1) : d}` : "";
+    return d ? `https://wa.me/${/^0?9\d{7}$/.test(d) ? "598" + d.replace(/^0/, "") : d}` : "";
   };
   const contacto = (tel) => tel ? `<a href="${wa(tel)}" target="_blank" rel="noopener">${seguro(tel)}</a>` : "";
 
@@ -113,23 +113,58 @@
   }
 
   // ---------- Pedidos ----------
+  // Links de Handy ya mandados: quedan en este aparato hasta confirmar o anular el pedido
+  const LINKS = "lolu-links-handy";
+  const links = () => { try { return JSON.parse(localStorage.getItem(LINKS)) || {}; } catch { return {}; } };
+  const guardarLink = (id, dato) => {
+    const todos = links();
+    if (dato) todos[id] = dato; else delete todos[id];
+    try { localStorage.setItem(LINKS, JSON.stringify(todos)); } catch { /* sin almacenamiento */ }
+  };
+  let pedidos = [];
+  const formHandy = (l) => `<details class="handy"><summary>${l ? "Link de Handy enviado" : "Cobrar con link de Handy"}</summary>
+      <form class="f-handy">
+        <p><a href="https://usuario.handy.uy/handy-link" target="_blank" rel="noopener">Creá el link en Handy</a> con el monto del pedido, copialo y pegalo acá.</p>
+        <label>Monto <input name="monto" type="number" inputmode="decimal" min="1" step="0.01" value="${l ? seguro(l.monto) : ""}" required></label>
+        <label>Link de Handy <input name="link" type="url" inputmode="url" autocomplete="off" placeholder="https://" value="${l ? seguro(l.link) : ""}" required></label>
+        <button class="boton">${l ? "Mandar de nuevo" : "Mandar por WhatsApp"}</button>
+        <p class="dato">Confirmá el pago recién cuando lo veas cobrado en Handy.</p>
+      </form></details>`;
   async function verPedidos() {
     const estado = $("#filtro").value;
     const filas = await LOLU.leerTabla(`pedidos?estado=eq.${estado}&select=id,codigo,items,regalo,estado,monto,puntos,creado,perfiles(nombre,telefono)&order=creado.desc&limit=100`);
+    pedidos = filas;
+    const mandados = links();
     lista("#pedidos", filas.map((p) => `<li class="caja" data-id="${p.id}" data-codigo="${seguro(p.codigo)}">
       <div class="fila"><b>${seguro(p.perfiles?.nombre || "Sin cuenta")}</b><span class="dato">${seguro(p.codigo)}</span></div>
       <p>${seguro(detallePedido(p))}</p>
       <p class="dato">${fecha(p.creado, true)} ${contacto(p.perfiles?.telefono || "")}</p>
-      ${p.estado === "pendiente" ? `<form class="cobro"><label>Monto cobrado <input name="monto" type="number" inputmode="decimal" min="1" step="0.01" required></label><button class="boton">Confirmar pago</button></form>` : ""}
+      ${p.estado === "pendiente" ? `${formHandy(mandados[p.id])}<form class="cobro"><label>Monto cobrado <input name="monto" type="number" inputmode="decimal" min="1" step="0.01" value="${seguro(mandados[p.id]?.monto)}" required></label><button class="boton">Confirmar pago</button></form>` : ""}
       ${p.estado === "confirmado" ? `<p><b>${pesos(p.monto)}</b>, sumó ${num(p.puntos)} puntos</p>` : ""}
       ${p.estado !== "anulado" ? `<button type="button" class="suave anular">Anular</button>` : ""}</li>`),
       { pendiente: "No hay pedidos pendientes.", confirmado: "Todavía no confirmaste ventas.", anulado: "No hay pedidos anulados." }[estado]);
   }
+  function mandarLink(li, f, monto) {
+    const p = pedidos.find((x) => x.id === Number(li.dataset.id)), link = f.link.value.trim();
+    mostrarError("");
+    if (!/^https:\/\//i.test(link)) { mostrarError("El link tiene que empezar con https://. Copialo entero desde Handy."); return; }
+    if (/^https:\/\/usuario\.handy\.uy\/handy-link\/?$/i.test(link)) { mostrarError("Esa es la dirección de tu portal. Copiá el link del cobro que creaste."); return; }
+    const texto = [`¡Hola${p.perfiles?.nombre ? " " + p.perfiles.nombre.split(" ")[0] : ""}! Este es tu pedido de LOLU (${p.codigo}):`, detallePedido(p),
+      `Total: ${pesos(monto)}`, "", "Podés pagarlo con tarjeta en este link de Handy:", link].join("\n");
+    // Sin teléfono, WhatsApp deja elegir el chat
+    window.open(`${wa(p.perfiles?.telefono || "") || "https://wa.me/"}?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
+    guardarLink(p.id, { link, monto });
+    $(".cobro", li).monto.value = monto;
+    $(".handy summary", li).textContent = "Link de Handy enviado";
+    $("button", f).textContent = "Mandar de nuevo";
+  }
   $("#pedidos").addEventListener("submit", (e) => {
     e.preventDefault();
     const li = e.target.closest("li"), monto = Number(e.target.monto.value);
+    if (e.target.matches(".f-handy")) { mandarLink(li, e.target, monto); return; }
     ocupado($("button", e.target), async () => {
       const ganados = await LOLU.hacer("confirmar_pedido", { p_id: Number(li.dataset.id), p_monto: monto });
+      guardarLink(li.dataset.id, null);
       avisar(`Pago confirmado: sumó ${num(ganados)} puntos`);
       await verPedidos();
     });
@@ -141,6 +176,7 @@
     ocupado(b, async () => {
       if (!await preguntar(`Anular ${li.dataset.codigo}`, "El pedido queda anulado. Si había sumado puntos, se descuentan.", "Anular pedido")) return;
       await LOLU.hacer("anular_pedido", { p_id: Number(li.dataset.id) });
+      guardarLink(li.dataset.id, null);
       avisar("Pedido anulado");
       await verPedidos();
     });

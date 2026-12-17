@@ -225,6 +225,7 @@
 
   // ---- Pie ----
   const datos = [];
+  for (const e of document.querySelectorAll(".con-tarjeta")) e.hidden = !TIENDA.tarjeta;
   if (cuenta) datos.push(`<a href="${enlaceWa}">WhatsApp${esUsuario ? " @" + seguro(cuenta) : ""}</a>`);
   if (TIENDA.instagram) datos.push(`<a href="https://instagram.com/${encodeURIComponent(TIENDA.instagram.replace("@", ""))}">Instagram</a>`);
   if (TIENDA.zona) datos.push(seguro(TIENDA.zona));

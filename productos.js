@@ -12,6 +12,7 @@ const TIENDA = {
   instagram: "",   // solo el usuario, sin @
   zona: "",        // ejemplo: "Entregas en tu zona"
   horario: "",     // ejemplo: "Lunes a sábado de 9 a 19"
+  tarjeta: true,   // avisa que se puede pagar con tarjeta (Handy). Con false no aparece
 };
 
 /* Cada producto es un bloque entre llaves { }, separado por coma.

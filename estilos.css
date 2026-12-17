@@ -166,6 +166,10 @@ h1, h2 { font-family: var(--titulo); font-weight: 800; line-height: 1.02; letter
   text-shadow: 1px 1px 0 var(--verde-osc), 2px 2px 0 var(--verde-osc), 3px 3px 0 var(--verde-osc), 4px 4px 0 var(--verde-osc), 5px 5px 0 var(--verde-osc);
 }
 .comprar li b { display: block; color: #CFFF6B; font-size: 1.25rem; }
+.pagos { display: flex; align-items: center; gap: 18px; width: fit-content; max-width: 660px; margin: 0 0 36px; padding: 16px 22px; border-radius: 14px; background: rgb(94 0 44 / .5); }
+.pagos[hidden] { display: none; }
+.pagos svg { flex: none; width: 52px; height: 52px; fill: none; stroke: #FFE14D; stroke-width: 1.8; stroke-linecap: round; filter: drop-shadow(0 2px 0 #5E002C); }
+.pagos b { display: block; color: #FFE14D; font-size: 1.25rem; }
 
 .pie { background: var(--textura), var(--magenta-osc); background-blend-mode: hard-light; color: var(--luz); padding: 32px 0 40px; }
 .pie .ancho { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 40px; }
@@ -213,6 +217,7 @@ dialog::backdrop { background: rgb(60 5 30 / .6); }
 }
 #pedido-total { margin: 10px 0 14px; }
 #pedido-puntos { margin-bottom: 14px; padding: 12px 14px; border-radius: 10px; background: var(--pared-lola); }
+#pedido-tarjeta { margin-bottom: 14px; font-weight: 600; }
 #pedido-puntos a { color: inherit; font-weight: 700; }
 .vaciar { min-height: 44px; padding: 0; border: 0; background: none; color: var(--magenta-osc); font: 600 1rem/1 var(--texto); text-decoration: underline; cursor: pointer; }
 .envio { position: sticky; bottom: -24px; margin: 0 -24px -24px; padding: 12px 24px calc(22px + env(safe-area-inset-bottom)); background: var(--papel); }

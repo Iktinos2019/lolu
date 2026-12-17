@@ -99,6 +99,11 @@ summary::before { content: "+"; width: 22px; font-weight: 700; color: var(--mage
 .barras i { grid-column: 1 / -1; height: 8px; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--magenta); }
 .barras b { font-weight: 600; font-variant-numeric: tabular-nums; }
 #v-pedidos details { margin-bottom: 14px; }
+#v-pedidos .handy { margin: 12px 0 0; padding: 4px 14px; border-radius: 12px; background: #FFC4DE; }
+#v-pedidos .handy[open] { padding-bottom: 14px; }
+.caja .f-handy { margin-top: 4px; }
+.f-handy p { margin: 0 0 12px; }
+.f-handy .dato { margin: 12px 0 0; }
 #v-pedidos .anular { margin-top: 14px; }
 #v-clientes .suave { margin-top: 12px; }
 #v-sorteos h1 { margin-bottom: 18px; }
