@@ -173,6 +173,8 @@ const Sonidos = (() => {
     toque:   () => nota(520, 780, 0, .07),
     sube:    () => nota(600, 900, 0, .09),
     baja:    () => nota(620, 380, 0, .1),
+    tic:     () => nota(1500, 900, 0, .025, { forma: "triangle", fuerza: .5 }),
+    premio:  () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => nota(f, f * 1.005, i * .1, i === 6 ? .6 : .16)),
     cierra:  () => nota(480, 260, 0, .09),
     // Al vaciar el pedido: los llama escenas.js, junto con la cara de enojo
     grunido: () => hablar(1.5, grunido),

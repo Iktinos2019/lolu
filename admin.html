@@ -36,7 +36,7 @@
       <button type="button" data-ver="resumen" aria-current="page">Resumen</button>
       <button type="button" data-ver="pedidos">Pedidos</button>
       <button type="button" data-ver="clientes">Clientes</button>
-      <button type="button" data-ver="sorteos">Sorteos</button>
+      <button type="button" data-ver="ruleta">Ruleta<span id="sin-entregar"></span></button>
     </nav>
 
     <div id="v-resumen">
@@ -75,17 +75,20 @@
       <ul id="clientes" class="lista"></ul>
     </div>
 
-    <div id="v-sorteos" hidden>
-      <h1>Sorteos y puntos</h1>
-      <div class="dos">
-        <form id="f-sorteo" class="caja"><h2>Nuevo sorteo</h2>
-          <label>Nombre <input name="titulo" maxlength="80" placeholder="Sorteo de verano" required></label>
-          <label>Premio <input name="premio" maxlength="300" placeholder="Vaso térmico con funda" required></label>
-          <label>Puntos por número <input name="costo" type="number" inputmode="numeric" min="1" value="10" required></label>
-          <label>Cierra <input name="termina" type="datetime-local" required></label>
-          <button class="boton">Crear sorteo</button>
-        </form>
-        <form id="f-valor" class="caja"><h2>Valor del punto</h2>
+    <div id="v-ruleta" hidden>
+      <div class="fila titulo"><h1>Premios ganados</h1>
+        <label>Mostrar <select id="filtro-premios"><option value="pendiente">Por entregar</option><option value="entregado">Entregados</option></select></label>
+      </div>
+      <ul id="premios" class="lista"></ul>
+      <h2>Ruleta y puntos</h2>
+      <form id="f-ruleta" class="caja"><h2>Los 10 premios</h2>
+        <p>Elegí un producto de la tienda o escribí otro. Los 10 tienen la misma posibilidad de salir.</p>
+        <div id="diez"></div>
+        <datalist id="productos-tienda"></datalist>
+        <label>Puntos por tirada <input name="costo" type="number" inputmode="numeric" min="1" step="1" required></label>
+        <button class="boton">Guardar ruleta</button>
+      </form>
+      <div class="dos">        <form id="f-valor" class="caja"><h2>Valor del punto</h2>
           <label>Pesos de compra por cada punto <input name="pesos" type="number" inputmode="numeric" min="1" required></label>
           <p class="dato">Se aplica a las compras que confirmes desde ahora.</p>
           <button class="boton">Guardar valor</button>
@@ -96,7 +99,6 @@
           <button class="boton">Guardar premio</button>
         </form>
       </div>
-      <div id="sorteos" class="lista"></div>
     </div>
   </section>
 </main>
@@ -115,6 +117,7 @@
 </dialog>
 <div id="aviso" role="status" aria-live="polite"></div>
 
+<script src="productos.js"></script>
 <script src="api.js"></script>
 <script src="comun.js"></script>
 <script src="admin.js"></script>

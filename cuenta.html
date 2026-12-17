@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi cuenta en LOLU</title>
-<meta name="description" content="Tus puntos, tus pedidos y los sorteos de LOLU.">
+<meta name="description" content="Tus puntos, tus pedidos y la ruleta de premios de LOLU.">
 <meta name="theme-color" content="#A8004F">
 <link rel="icon" type="image/png" href="img/icono-192.png">
 <link rel="apple-touch-icon" href="img/icono-180.png">
@@ -26,8 +26,8 @@
 
   <section id="entrada" hidden>
     <img class="saludo" src="img/lola.webp" alt="" width="474" height="640">
-    <h1>Sumá puntos y participá en los sorteos</h1>
-    <p class="centro">Cada compra confirmada te da puntos. Los cambiás por números para ganar regalos.</p>
+    <h1>Sumá puntos y girá la ruleta</h1>
+    <p class="centro">Cada compra confirmada te da puntos. Cuando juntás los que hacen falta, girás la ruleta y ganás un regalo.</p>
     <div class="cajas">
       <form id="f-entrar" class="caja">
         <h2>Ya tengo cuenta</h2>
@@ -46,7 +46,7 @@
         <label>Correo <input name="correo" type="email" autocomplete="email" required></label>
         <label>Contraseña, 8 caracteres o más <input name="contra" type="password" autocomplete="new-password" minlength="8" required></label>
         <label>Código de invitación, si tenés <input name="invitacion" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" pattern="\s*[A-Za-z0-9]{6}\s*" title="Son 6 letras o números"></label>
-        <label class="tilde"><input name="acepto" type="checkbox" required> <span>Acepto que LOLU guarde estos datos para mis pedidos, envíos, puntos y sorteos. Puedo borrar mi cuenta cuando quiera.</span></label>
+        <label class="tilde"><input name="acepto" type="checkbox" required> <span>Acepto que LOLU guarde estos datos para mis pedidos, envíos, puntos y premios. Puedo borrar mi cuenta cuando quiera.</span></label>
         <button class="boton boton-grande">Crear mi cuenta</button>
       </form>
     </div>
@@ -63,6 +63,23 @@
     </div>
     <p id="ir-panel" hidden><a class="boton" href="admin.html">Abrir el panel de administración</a></p>
 
+    <h2>Ruleta de premios</h2>
+    <div class="caja ruleta">
+      <p id="r-espera" hidden>Estamos preparando la ruleta. Mientras tanto, tus puntos se guardan.</p>
+      <div id="r-lista">
+        <div class="r-marco"><div id="rueda"></div><img class="r-centro" src="img/limpieza-caras.webp" alt="" width="72" height="72"><i class="r-flecha"></i></div>
+        <div>
+          <p id="r-regla"></p>
+          <button type="button" class="boton boton-grande" id="girar"></button>
+          <ol id="r-premios"></ol>
+        </div>
+      </div>
+    </div>
+    <div id="mis-premios" hidden>
+      <h2>Mis premios</h2>
+      <ul id="premios" class="lista"></ul>
+    </div>
+
     <h2>Invitá y ganá puntos</h2>
     <div class="caja invitar">
       <p id="i-regla"></p>
@@ -74,8 +91,6 @@
       <p class="dato" id="i-cuenta"></p>
     </div>
 
-    <h2>Sorteos</h2>
-    <div id="sorteos" class="lista"></div>
 
     <h2>Mis pedidos</h2>
     <ul id="pedidos" class="lista"></ul>
@@ -99,6 +114,15 @@
   </section>
 </main>
 
+<dialog id="gano" class="chico" aria-labelledby="g-premio">
+  <div id="g-foto"></div>
+  <p>¡Ganaste!</p>
+  <h2 id="g-premio"></h2>
+  <p id="g-codigo"></p>
+  <p>Mandanos el aviso por WhatsApp y coordinamos la entrega.</p>
+  <a class="boton boton-grande" id="g-avisar" target="_blank" rel="noopener">Avisar por WhatsApp</a>
+  <button type="button" class="suave" id="g-cerrar">Seguir acá</button>
+</dialog>
 <dialog id="confirmar" class="chico">
   <h2 id="c-titulo"></h2>
   <p id="c-texto"></p>
@@ -111,6 +135,7 @@
 <script src="sonidos.js"></script>
 <script src="api.js"></script>
 <script src="comun.js"></script>
+<script src="ruleta.js"></script>
 <script src="cuenta.js"></script>
 </body>
 </html>

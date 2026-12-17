@@ -51,9 +51,27 @@
 .invitar .codigo b { padding: 6px 16px; border: 2px dashed var(--magenta); border-radius: 12px; background: var(--campo); font: 800 1.9rem/1.2 var(--titulo); letter-spacing: .12em; color: var(--magenta-osc); user-select: all; -webkit-user-select: all; }
 #i-cuenta { margin-top: 16px; }
 #ir-panel { margin-top: 18px; }
-.sorteo form, .cobro { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
-.sorteo form label, .hoja .cobro label { margin: 0; flex: 1 1 130px; }
-.ganador { margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: var(--pared-lola); font-weight: 700; }
+.cobro { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.hoja .cobro label { margin: 0; flex: 1 1 130px; }
+/* Ruleta */
+#r-lista { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 32px; align-items: center; }
+#r-lista[hidden] { display: none; }
+.r-marco { position: relative; width: min(100%, 420px); margin: 14px auto 0; filter: drop-shadow(0 8px 10px rgb(75 15 107 / .35)); }
+#rueda { overflow: hidden; border-radius: 50%; }   /* las puntas del cuadrado no ensanchan la página al girar */
+#rueda svg { display: block; width: 100%; height: auto; will-change: transform; }
+#rueda text { font: 800 26px var(--titulo); fill: var(--luz); stroke: #5E002C; stroke-width: 5; paint-order: stroke; }
+.r-centro { position: absolute; inset: 0; width: 21%; height: 21%; margin: auto; border: 5px solid #FFE14D; border-radius: 50%; object-fit: cover; background: var(--pared-limpieza); box-shadow: 0 4px 0 #B87700; }
+.r-flecha { position: absolute; top: -16px; left: 50%; width: 44px; height: 46px; translate: -50% 0; background: linear-gradient(#FF4A5F, #C4001A); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+#girar { width: 100%; margin: 14px 0 20px; }
+#r-premios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; margin: 0; padding: 0; counter-reset: p; list-style: none; }
+#r-premios li { counter-increment: p; display: flex; gap: 8px; line-height: 1.3; }
+#r-premios li::before { content: counter(p); flex: none; min-width: 1.4em; font-weight: 800; text-align: right; color: var(--magenta-osc); }
+#gano { text-align: center; }
+#gano p { margin-bottom: 12px; }
+#gano h2 { font-size: 2rem; }
+#g-foto img { width: auto; height: 170px; margin: 0 auto 8px; object-fit: contain; }
+#g-codigo { font-weight: 700; }
+#gano .boton, #gano .suave { width: 100%; margin-top: 8px; }
 .estado { padding: 4px 10px; border-radius: 8px; background: var(--suave); font-size: .9rem; font-weight: 700; }
 .estado.confirmado { background: var(--pared-lola); }
 .renglones { padding: 4px 18px; border-radius: 14px; background: var(--papel); }
@@ -110,11 +128,13 @@ summary::before { content: "+"; width: 22px; font-weight: 700; color: var(--mage
 .f-handy .dato { margin: 12px 0 0; }
 #v-pedidos .anular { margin-top: 14px; }
 #v-clientes .suave { margin-top: 12px; }
-#v-sorteos h1 { margin-bottom: 18px; }
-#v-sorteos .lista { margin-top: 16px; }
-#v-sorteos .dato { margin-bottom: 12px; }
+#v-ruleta > h2 { margin: 34px 0 12px; font-size: 1.5rem; }
+#v-ruleta .dos { margin-top: 16px; }
+#f-ruleta > p { margin-bottom: 14px; }
+#diez { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 0 16px; }
 
 @media (max-width: 900px) { #aviso { bottom: calc(20px + env(safe-area-inset-bottom)); } .fichas ~ #aviso { bottom: calc(80px + env(safe-area-inset-bottom)); } }
+@media (max-width: 760px) { #r-lista { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
 @media (max-width: 520px) {
   .hoja { margin-top: 18px; }
   .solapas button { padding-inline: 8px; font-size: .95rem; }

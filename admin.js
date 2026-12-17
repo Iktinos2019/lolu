@@ -23,7 +23,7 @@
     try {
       if (!await LOLU.hacer("es_admin")) { mostrarError("Esta cuenta no es de administración. Cerrá sesión y entrá con la cuenta correcta."); return; }
       $("#adentro").hidden = false;
-      await cargarClientes();
+      await Promise.all([cargarClientes(), contarPremios()]);
       await ver(vista);
     } catch (e) { fallo(e); }
   }
@@ -35,8 +35,8 @@
   async function ver(cual) {
     vista = cual;
     for (const b of document.querySelectorAll("[data-ver]")) b.dataset.ver === cual ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
-    for (const v of ["resumen", "pedidos", "clientes", "sorteos"]) $(`#v-${v}`).hidden = v !== cual;
-    try { await { resumen: verResumen, pedidos: verPedidos, clientes: verClientes, sorteos: verSorteos }[cual](); } catch (e) { fallo(e); }
+    for (const v of ["resumen", "pedidos", "clientes", "ruleta"]) $(`#v-${v}`).hidden = v !== cual;
+    try { await { resumen: verResumen, pedidos: verPedidos, clientes: verClientes, ruleta: verRuleta }[cual](); } catch (e) { fallo(e); }
   }
 
   // ---------- Resumen ----------
@@ -228,46 +228,51 @@
     await verClientes();
   });
 
-  // ---------- Sorteos ----------
-  async function verSorteos() {
-    const [filas, ajustes] = await Promise.all([LOLU.hacer("sorteos_publicos"), LOLU.leerTabla("ajustes?select=pesos_por_punto,puntos_por_invitar")]);
+  // ---------- Ruleta ----------
+  $("#productos-tienda").innerHTML = PRODUCTOS.map((p) => `<option value="${seguro(p.nombre)}">`).join("");
+  $("#diez").innerHTML = Array.from({ length: 10 }, (_, i) => `<label>Premio ${i + 1} <input name="premio" list="productos-tienda" maxlength="40" autocomplete="off" required></label>`).join("");
+  async function contarPremios() {
+    const n = (await LOLU.leerTabla("tiradas?estado=eq.pendiente&select=id")).length;
+    $("#sin-entregar").textContent = n ? ` (${n})` : "";
+  }
+  async function verPremios() {
+    const estado = $("#filtro-premios").value;
+    const filas = await LOLU.leerTabla(`tiradas?estado=eq.${estado}&select=id,codigo,premio,creado,entregado_en,perfiles(nombre,telefono,direccion,localidad,departamento)&order=creado.desc&limit=200`);
+    lista("#premios", filas.map((t) => {
+      const p = t.perfiles, tel = wa(p?.telefono || "");
+      const texto = `¡Hola ${p?.nombre.split(" ")[0]}! Ganaste en la ruleta de LOLU: ${t.premio}. Código del premio: ${t.codigo}. Te escribimos para coordinar la entrega.`;
+      return `<li class="caja" data-id="${t.id}" data-premio="${seguro(t.premio)}">
+        <div class="fila"><b>${seguro(t.premio)}</b><span class="dato">${seguro(t.codigo)}</span></div>
+        <p>${seguro(p?.nombre || "Borró su cuenta")} ${contacto(p?.telefono || "")}</p>
+        ${p ? envio(p) : ""}
+        <p class="dato">Ganado el ${fecha(t.creado, true)}${t.entregado_en ? `. Entregado el ${fecha(t.entregado_en, true)}` : ""}</p>
+        ${estado === "pendiente" ? `<div class="final">${tel ? `<a class="boton" href="${tel}?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Avisarle por WhatsApp</a>` : ""}<button type="button" class="suave entregar">Marcar entregado</button></div>` : ""}</li>`;
+    }), estado === "pendiente" ? "No hay premios por entregar." : "Todavía no entregaste premios.");
+  }
+  async function verRuleta() {
+    const [premios, ajustes] = await Promise.all([LOLU.leerTabla("ruleta_premios?select=nombre&order=posicion"),
+      LOLU.leerTabla("ajustes?select=pesos_por_punto,puntos_por_invitar,puntos_por_tirada"), verPremios(), contarPremios()]);
+    document.querySelectorAll("#diez input").forEach((c, i) => { c.value = premios[i]?.nombre || ""; });
+    $("#f-ruleta").costo.value = ajustes[0].puntos_por_tirada;
     $("#f-valor").pesos.value = ajustes[0].pesos_por_punto;
     $("#f-invitar").puntos.value = ajustes[0].puntos_por_invitar;
-    $("#sorteos").innerHTML = filas.map((s) => {
-      const cerro = new Date(s.termina) <= new Date();
-      return `<article class="caja" data-id="${s.id}" data-titulo="${seguro(s.titulo)}"><h3>${seguro(s.titulo)}</h3><p>${seguro(s.premio)}</p>
-        <p class="dato">${num(s.costo)} puntos por número. ${num(s.vendidos)} entregados. ${cerro ? "Cerró" : "Cierra"} el ${fecha(s.termina, true)}.</p>
-        ${s.estado === "sorteado" ? `<p class="ganador">Ganó el número ${s.numero_ganador}${s.ganador ? `, de ${seguro(s.ganador)}` : ""}</p>` : `<div class="final">
-          <button type="button" class="suave cancelar">Cancelar y devolver puntos</button>
-          ${cerro ? `<button type="button" class="boton sortear" ${s.vendidos ? "" : "disabled"}>Sortear ahora</button>` : ""}</div>`}</article>`;
-    }).join("") || `<p class="caja">Todavía no creaste sorteos.</p>`;
   }
-  $("#sorteos").addEventListener("click", (e) => {
-    const b = e.target.closest(".sortear, .cancelar");
+  $("#filtro-premios").addEventListener("change", () => verPremios().catch(fallo));
+  $("#premios").addEventListener("click", (e) => {
+    const b = e.target.closest(".entregar");
     if (!b) return;
-    const { id, titulo } = b.closest("[data-id]").dataset;
+    const { id, premio } = b.closest("li").dataset;
     ocupado(b, async () => {
-      if (b.matches(".sortear")) {
-        if (!await preguntar(`Sortear "${titulo}"`, "Se elige un número al azar y queda guardado. No se puede repetir.", "Sortear ahora")) return;
-        const g = await LOLU.hacer("sortear", { p_id: Number(id) });
-        await verSorteos();
-        if (await preguntar(`Ganó el número ${g.numero}`, `Es de ${g.nombre}${g.telefono ? `, ${g.telefono}` : ""}.`, g.telefono ? "Avisarle por WhatsApp" : "Listo") && g.telefono)
-          location.href = `${wa(g.telefono)}?text=${encodeURIComponent(`¡Hola ${g.nombre.split(" ")[0]}! Ganaste "${titulo}" de LOLU con el número ${g.numero}.`)}`;
-      } else {
-        if (!await preguntar(`Cancelar "${titulo}"`, "Se devuelven los puntos a todos los que participaban.", "Cancelar sorteo")) return;
-        await LOLU.hacer("cancelar_sorteo", { p_id: Number(id) });
-        avisar("Sorteo cancelado y puntos devueltos");
-        await verSorteos();
-      }
+      if (!await preguntar("Marcar entregado", `${premio} pasa a la lista de entregados.`, "Marcar entregado")) return;
+      await LOLU.hacer("entregar_premio", { p_id: Number(id) });
+      avisar("Premio entregado");
+      await Promise.all([verPremios(), contarPremios()]);
     });
   });
-  alEnviar("#f-sorteo", async (d, f) => {
-    await LOLU.hacer("crear_sorteo", { p_titulo: d.titulo, p_premio: d.premio, p_costo: Number(d.costo), p_termina: new Date(d.termina).toISOString() });
-    f.reset();
-    avisar("Sorteo creado: tus clientes ya lo ven");
-    await verSorteos();
-  });
-  alEnviar("#f-valor", async (d) => { await LOLU.hacer("cambiar_valor_punto", { p_pesos: Number(d.pesos) }); avisar("Valor guardado"); });
+  alEnviar("#f-ruleta", async (d, f) => {
+    await LOLU.hacer("guardar_ruleta", { p_premios: new FormData(f).getAll("premio").map((n) => n.trim()), p_costo: Number(d.costo) });
+    avisar("Ruleta guardada: tus clientes ya la ven");
+  });  alEnviar("#f-valor", async (d) => { await LOLU.hacer("cambiar_valor_punto", { p_pesos: Number(d.pesos) }); avisar("Valor guardado"); });
 
   alEnviar("#f-invitar", async (d) => { await LOLU.hacer("cambiar_puntos_invitar", { p_puntos: Number(d.puntos) }); avisar("Premio guardado"); });
 

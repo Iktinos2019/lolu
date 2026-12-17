@@ -1,7 +1,7 @@
 (() => {
   const { seguro, pesos, fecha } = LOLU;
   const puntos = (n) => `${n.toLocaleString("es-UY")} ${Math.abs(n) === 1 ? "punto" : "puntos"}`;
-  let saldo = 0;
+  let saldo = 0, nombre = "", girando = false;
   const DATOS = ["nombre", "telefono", "direccion", "localidad", "departamento"];
   const datosDe = (d) => Object.fromEntries(DATOS.map((k) => [k, d[k].trim()]));
 
@@ -12,7 +12,7 @@
   const para = new URLSearchParams(location.search).get("para");
   if (para) {
     $("#entrada h1").textContent = para === "crear" ? "Creá tu cuenta" : "Entrá a tu cuenta";
-    $("#entrada .centro").textContent = "Con tu cuenta ves la tienda, hacés pedidos y sumás puntos para los sorteos.";
+    $("#entrada .centro").textContent = "Con tu cuenta ves la tienda, hacés pedidos y sumás puntos para girar la ruleta.";
     $(".cajas").classList.toggle("crear-primero", para === "crear");
   }
 
@@ -25,13 +25,15 @@
   }
 
   async function cargar() {
+    if (girando) return;
     const yo = LOLU.sesion().id;
     try {
-      const [perfil, total, ajustes, sorteos, pedidos, movimientos, admin, invitaciones] = await Promise.all([
+      const [perfil, total, ajustes, ruleta, tiradas, pedidos, movimientos, admin, invitaciones] = await Promise.all([
         LOLU.leerTabla(`perfiles?id=eq.${yo}&select=codigo,${DATOS}`),
         LOLU.hacer("mi_saldo"),
-        LOLU.leerTabla("ajustes?select=pesos_por_punto,puntos_por_invitar"),
-        LOLU.hacer("sorteos_publicos"),
+        LOLU.leerTabla("ajustes?select=pesos_por_punto,puntos_por_invitar,puntos_por_tirada"),
+        LOLU.leerTabla("ruleta_premios?select=nombre&order=posicion"),
+        LOLU.leerTabla(`tiradas?cliente=eq.${yo}&select=codigo,premio,estado,creado&order=creado.desc&limit=50`),
         LOLU.leerTabla(`pedidos?cliente=eq.${yo}&select=codigo,items,regalo,estado,monto,puntos,creado&order=creado.desc&limit=30`),
         LOLU.leerTabla(`movimientos?cliente=eq.${yo}&select=puntos,motivo,creado&order=creado.desc&limit=50`),
         LOLU.hacer("es_admin"),
@@ -47,7 +49,9 @@
       const f = $("#f-datos");
       for (const k of DATOS) f[k].value = perfil[0][k];
       verInvitar(perfil[0].codigo, ajustes[0].puntos_por_invitar, invitaciones);
-      verSorteos(sorteos);
+      nombre = perfil[0].nombre;
+      verRuleta(ruleta.map((r) => r.nombre), ajustes[0].puntos_por_tirada);
+      verPremios(tiradas);
       verPedidos(pedidos);
       $("#movimientos").innerHTML = movimientos.map((m) =>
         `<li><span>${seguro(m.motivo)}<small>${fecha(m.creado)}</small></span><b class="${m.puntos > 0 ? "suma" : ""}">${m.puntos > 0 ? "+" : "−"}${Math.abs(m.puntos).toLocaleString("es-UY")}</b></li>`).join("")
@@ -84,24 +88,49 @@
     catch { avisar(`Tu código es ${codigo}`); }
   });
 
-  function verSorteos(lista) {
-    $("#sorteos").innerHTML = lista.map((s) => {
-      const abierto = s.estado === "abierto" && new Date(s.termina) > new Date();
-      const maximo = Math.min(100, Math.floor(saldo / s.costo));
-      const mios = s.mios.length ? `<p><b>Tus números:</b> ${s.mios.join(", ")}</p>` : "";
-      let pie = "";
-      if (s.estado === "sorteado") {
-        pie = `<p class="ganador">Ganó el número ${s.numero_ganador}${s.ganador ? `, de ${seguro(s.ganador)}` : ""}${s.mios.includes(s.numero_ganador) ? ". ¡Sos vos!" : ""}</p>`;
-      } else if (!abierto) pie = "<p>Cerrado. Falta sortear.</p>";
-      else if (maximo < 1) pie = `<p>Te faltan ${puntos(s.costo - saldo)} para un número.</p>`;
-      else pie = `<form data-sorteo="${s.id}" data-costo="${s.costo}" data-titulo="${seguro(s.titulo)}">
-          <label>Números <input name="cantidad" type="number" inputmode="numeric" min="1" max="${maximo}" value="1" required></label>
-          <button class="boton">Cambiar puntos</button></form>`;
-      return `<article class="caja sorteo"><h3>${seguro(s.titulo)}</h3><p>${seguro(s.premio)}</p>
-        <p class="dato">${puntos(s.costo)} por número. ${abierto ? "Cierra" : "Cerró"} el ${fecha(s.termina, true)}. ${s.vendidos} ${s.vendidos === 1 ? "número entregado" : "números entregados"}.</p>${mios}${pie}</article>`;
-    }).join("") || `<p class="caja">Todavía no hay sorteos. Mientras tanto, tus puntos se guardan.</p>`;
+  // ---- Ruleta ----
+  const avisoPremio = (premio, codigo) => `https://wa.me/${cuentaWa}?text=${encodeURIComponent(`¡Hola LOLU! Gané en la ruleta: ${premio}.\nCódigo del premio: ${codigo}\nSoy ${nombre}.`)}`;
+  function verRuleta(premios, costo) {
+    const lista = premios.length === 10;
+    $("#r-espera").hidden = lista;
+    $("#r-lista").hidden = !lista;
+    if (!lista) return;
+    Ruleta.dibujar($("#rueda"), premios);
+    $("#r-premios").innerHTML = premios.map((p) => `<li>${seguro(p)}</li>`).join("");
+    $("#r-regla").textContent = saldo >= costo
+      ? `Tenés ${puntos(saldo)}. Cada tirada usa ${costo} y siempre te llevás un premio.`
+      : `Cada tirada usa ${puntos(costo)} y siempre te llevás un premio. Te faltan ${puntos(costo - saldo)}.`;
+    $("#girar").textContent = `Girar por ${puntos(costo)}`;
+    $("#girar").disabled = saldo < costo;
   }
-
+  function verPremios(lista) {
+    $("#mis-premios").hidden = !lista.length;
+    $("#premios").innerHTML = lista.map((t) => `<li class="caja"><div class="fila"><b>${seguro(t.premio)}</b><span class="estado ${t.estado === "entregado" ? "confirmado" : ""}">${t.estado === "entregado" ? "Entregado" : "Por entregar"}</span></div>
+      <p class="dato">${seguro(t.codigo)}, ${fecha(t.creado)}</p>
+      ${t.estado === "entregado" ? "" : `<p><a href="${avisoPremio(t.premio, t.codigo)}" target="_blank" rel="noopener">Avisar por WhatsApp</a></p>`}</li>`).join("");
+  }
+  $("#girar").addEventListener("click", (e) => ocupado(e.currentTarget, async () => {
+    girando = true;
+    try {
+      const g = await LOLU.hacer("girar_ruleta");
+      saldo = g.saldo;
+      $("#puntos").textContent = saldo.toLocaleString("es-UY");
+      $("#rueda").scrollIntoView({ block: "center", behavior: "smooth" });
+      const nombres = $("#rueda").dataset.clave.split("|");   // por si cambiaron los premios con la página abierta
+      nombres[g.posicion - 1] = g.premio;
+      Ruleta.dibujar($("#rueda"), nombres);
+      await Ruleta.girar($("#rueda"), g.posicion);
+      const foto = Ruleta.foto(g.premio);
+      $("#g-foto").innerHTML = `<img src="${seguro(foto || "img/luna.webp")}" alt="">`;
+      $("#g-premio").textContent = g.premio;
+      $("#g-codigo").textContent = `Código del premio: ${g.codigo}`;
+      $("#g-avisar").href = avisoPremio(g.premio, g.codigo);
+      $("#gano").showModal();
+      Sonidos.sonar("premio");
+    } finally { girando = false; }
+  }).then(cargar));
+  $("#g-cerrar").addEventListener("click", () => $("#gano").close());
+  $("#g-avisar").addEventListener("click", () => $("#gano").close());
   function verPedidos(lista) {
     const ESTADO = { pendiente: "Pendiente de pago", confirmado: "Confirmado", anulado: "Anulado" };
     $("#pedidos").innerHTML = lista.map((p) => `<li class="caja"><div class="fila"><b>${seguro(p.codigo)}</b><span class="estado ${p.estado}">${ESTADO[p.estado]}</span></div>
@@ -126,20 +155,9 @@
     avisar("Guardamos tus datos");
     cargar();
   });
-  $("#sorteos").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const f = e.target, n = Number(f.cantidad.value);
-    ocupado($("button", f), async () => {
-      const si = await preguntar("Cambiar puntos", `Vas a usar ${puntos(n * Number(f.dataset.costo))} para ${n} ${n === 1 ? "número" : "números"} de "${f.dataset.titulo}". Te quedan ${puntos(saldo - n * Number(f.dataset.costo))}.`, "Cambiar puntos");
-      if (!si) return;
-      const nuevos = await LOLU.hacer("canjear_numeros", { p_sorteo: Number(f.dataset.sorteo), p_cantidad: n });
-      avisar(`Ya participás con ${nuevos.length === 1 ? "el número" : "los números"} ${nuevos.join(", ")}`);
-      await cargar();
-    });
-  });
   $("#salir").addEventListener("click", async () => { await LOLU.salir(); pantalla(); scrollTo(0, 0); });
   $("#borrar").addEventListener("click", (e) => ocupado(e.currentTarget, async () => {
-    if (!await preguntar("Borrar mi cuenta", "Se borran tus datos, tus puntos y tus números de sorteos. No se puede deshacer.", "Borrar mi cuenta")) return;
+    if (!await preguntar("Borrar mi cuenta", "Se borran tus datos, tus puntos y la lista de tus premios. No se puede deshacer.", "Borrar mi cuenta")) return;
     await LOLU.hacer("eliminar_mi_cuenta");
     LOLU.olvidar();
     pantalla();
