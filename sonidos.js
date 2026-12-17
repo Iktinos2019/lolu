@@ -95,15 +95,15 @@ const Sonidos = (() => {
   // "Guau" de caniche: arranca de golpe, sube y cae enseguida, con la voz áspera y un resoplido al final.
   // Cada ladrido sale un poco distinto, como los de verdad
   const guau = (destino, inicio, agudo, fuerza) => {
-    const a = agudo * (.96 + Math.random() * .08), largo = .17 + Math.random() * .03;
+    const a = agudo * (.96 + Math.random() * .08), largo = .15 + Math.random() * .03;
     voz(destino, inicio, {
-      dura: largo, aire: .55, ronca: .45, techo: 5200,
-      tono: [[0, 380 * a], [.18, 760 * a], [.45, 640 * a], [1, 300 * a]],
+      dura: largo, aire: .55, ronca: .35, techo: 6500,
+      tono: [[0, 580 * a], [.18, 1150 * a], [.45, 980 * a], [1, 460 * a]],
       volumen: [[0, .001], [.05, fuerza], [.35, fuerza * .75], [.7, fuerza * .18], [1, .001]],
       boca: [
-        { de: [[0, 520], [.25, 1250], [1, 560]], q: 2.2, fuerza: 1 },
-        { de: [[0, 1300], [.25, 2200], [1, 1200]], q: 3.5, fuerza: .7 },
-        { de: [[0, 3400], [1, 3000]], q: 4, fuerza: .3 },
+        { de: [[0, 750], [.25, 1600], [1, 750]], q: 2.2, fuerza: 1 },
+        { de: [[0, 1700], [.25, 2800], [1, 1600]], q: 3.5, fuerza: .7 },
+        { de: [[0, 4200], [1, 3700]], q: 4, fuerza: .3 },
       ],
     });
   };
@@ -142,7 +142,7 @@ const Sonidos = (() => {
     cierra:  () => nota(480, 260, 0, .09),
     vaciar:  () => { nota(520, 420, 0, .1); nota(400, 300, .09, .1); nota(290, 150, .18, .18); },
     enviar:  () => [523, 659, 784, 1047].forEach((f, i) => nota(f, f * 1.005, i * .075, i === 3 ? .35 : .13)),
-    lola:    () => hablar(1.1, (d) => { const sala = enLaSala(d); guau(sala, 0, 1, .85); guau(sala, .27, 1.06, 1); }),
+    lola:    () => hablar(0.85, (d) => { const sala = enLaSala(d); guau(sala, 0, 1, .85); guau(sala, .27, 1.06, 1); }),
     luna:    () => hablar(1.2, miau),
   };
 
