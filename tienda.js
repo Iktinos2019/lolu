@@ -226,7 +226,7 @@
   // ---- Pie ----
   const datos = [];
   for (const e of document.querySelectorAll(".con-tarjeta")) e.hidden = !TIENDA.tarjeta;
-  if (cuenta) datos.push(`<a href="${enlaceWa}">WhatsApp${esUsuario ? " @" + seguro(cuenta) : ""}</a>`);
+  if (cuenta) datos.push(`<a href="${enlaceWa}">WhatsApp${esUsuario ? " @" + seguro(cuenta) : " " + cuenta.replace(/\D/g, "").replace(/^598(\d\d)(\d{3})(\d{3})$/, "0$1 $2 $3")}</a>`);
   if (TIENDA.instagram) datos.push(`<a href="https://instagram.com/${encodeURIComponent(TIENDA.instagram.replace("@", ""))}">Instagram</a>`);
   if (TIENDA.zona) datos.push(seguro(TIENDA.zona));
   if (TIENDA.horario) datos.push(seguro(TIENDA.horario));

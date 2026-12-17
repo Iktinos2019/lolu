@@ -5,9 +5,9 @@
    ===================================================================== */
 
 const TIENDA = {
-  // Cuenta que recibe los pedidos: el usuario de WhatsApp ("lolu_ventas")
+  // Cuenta que recibe los pedidos: el usuario de WhatsApp (no siempre abre el chat)
   // o el número con código de país y área, solo dígitos ("59899123456").
-  whatsapp: "lolu_ventas",
+  whatsapp: "59892101513",
 
   instagram: "",   // solo el usuario, sin @
   zona: "",        // ejemplo: "Entregas en tu zona"
