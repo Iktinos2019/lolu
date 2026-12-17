@@ -44,6 +44,8 @@ h1, h2 { font-family: var(--titulo); font-weight: 800; line-height: 1.02; letter
 .boton:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--verde-osc); }
 .boton:focus-visible { box-shadow: 0 5px 0 var(--verde-osc); }
 .boton svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.instalar svg { overflow: visible; stroke: #D3001B; stroke-width: 3.6; }   /* flecha roja: es una descarga */
+.instalar .borde { stroke: var(--luz); stroke-width: 6.4; }
 .boton-grande { min-height: 54px; padding-inline: 28px; font-size: 1.125rem; }
 
 .marca img { height: 62px; width: auto; }
