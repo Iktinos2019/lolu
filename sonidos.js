@@ -23,7 +23,7 @@ const Sonidos = (() => {
     i ? param.exponentialRampToValueAtTime(v, t + m * dura) : param.setValueAtTime(v, t));
 
   // Una voz de animal: la garganta (tono con armónicos y algo de aire) pasa por la boca (filtros que se abren y cierran)
-  function voz(destino, inicio, { dura, tono, volumen, boca, aire = 0, temblor = 0, ronca = 0, techo = 3800 }) {
+  function voz(destino, inicio, { dura, tono, volumen, boca, aire = 0, temblor = 0, ronca = 0, techo = 3800, cuerda = 1, gargara = 0 }) {
     const t = ctx.currentTime + .01 + inicio, fin = t + dura + .03;
     const garganta = ctx.createGain(), cuerpo = ctx.createGain(), suave = ctx.createBiquadFilter();
     suave.type = "lowpass";
@@ -33,7 +33,9 @@ const Sonidos = (() => {
     const o = ctx.createOscillator();
     o.type = "sawtooth";
     recorrer(o.frequency, t, dura, tono);
-    o.connect(garganta);
+    const cuantaCuerda = ctx.createGain();
+    cuantaCuerda.gain.value = cuerda;   // 0: solo aire, sin voz
+    o.connect(cuantaCuerda).connect(garganta);
     o.start(t); o.stop(fin);
 
     // Voz forzada: una segunda vibración a la mitad del tono y un tope que la satura, como al ladrar
@@ -79,7 +81,16 @@ const Sonidos = (() => {
       g.gain.value = fuerza;
       salidaGarganta.connect(b).connect(g).connect(cuerpo);
     }
-    cuerpo.connect(suave).connect(destino);
+    if (gargara) {   // el volumen tiembla rápido: es lo que hace que un gruñido raspe
+      const g = ctx.createGain(), v = ctx.createOscillator(), cuanto = ctx.createGain();
+      g.gain.value = .6;
+      cuanto.gain.value = .4;
+      recorrer(v.frequency, t, dura, [[0, gargara], [.5, gargara * 1.25], [1, gargara * .9]]);
+      v.connect(cuanto).connect(g.gain);
+      v.start(t); v.stop(fin);
+      cuerpo.connect(g).connect(suave);
+    } else cuerpo.connect(suave);
+    suave.connect(destino);
   }
 
   // Si tocan varias veces seguidas, la voz anterior se apaga y no se amontonan
@@ -135,12 +146,37 @@ const Sonidos = (() => {
     ],
   });
 
+  // "Grrr" de Lola: grave y raspado, más rezongo que amenaza
+  const grunido = (destino) => voz(destino, 0, {
+    dura: .95, aire: .5, ronca: .5, gargara: 27, techo: 3200,
+    tono: [[0, 125], [.45, 165], [1, 115]],
+    volumen: [[0, .001], [.15, .7], [.55, 1], [.8, .6], [1, .001]],
+    boca: [
+      { de: [[0, 480], [.5, 720], [1, 450]], q: 2, fuerza: 1 },
+      { de: [[0, 1250], [.5, 1600], [1, 1200]], q: 3, fuerza: .8 },
+      { de: [[0, 2600], [1, 2400]], q: 4, fuerza: .3 },
+    ],
+  });
+
+  // "Fffjjj" de Luna: puro aire, con un golpe al principio
+  const bufido = (destino) => voz(destino, 0, {
+    dura: .7, aire: 1, cuerda: 0, techo: 8000,
+    tono: [[0, 400], [1, 400]],
+    volumen: [[0, .001], [.04, 1], [.16, .55], [.4, .7], [1, .001]],
+    boca: [
+      { de: [[0, 1500], [.2, 2300], [1, 1700]], q: 1.5, fuerza: .6 },
+      { de: [[0, 3600], [.2, 4800], [1, 3600]], q: 1.2, fuerza: 1 },
+    ],
+  });
+
   const TIPOS = {
     toque:   () => nota(520, 780, 0, .07),
     sube:    () => nota(600, 900, 0, .09),
     baja:    () => nota(620, 380, 0, .1),
     cierra:  () => nota(480, 260, 0, .09),
-    vaciar:  () => { nota(520, 420, 0, .1); nota(400, 300, .09, .1); nota(290, 150, .18, .18); },
+    vaciar:  () => TIPOS[Math.random() < .5 ? "grunido" : "bufido"](),
+    grunido: () => hablar(1.5, grunido),
+    bufido:  () => hablar(.8, bufido),
     enviar:  () => [523, 659, 784, 1047].forEach((f, i) => nota(f, f * 1.005, i * .075, i === 3 ? .35 : .13)),
     lola:    () => hablar(0.85, (d) => { const sala = enLaSala(d); guau(sala, 0, 1, .85); guau(sala, .27, 1.06, 1); }),
     luna:    () => hablar(1.2, miau),
