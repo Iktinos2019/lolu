@@ -243,14 +243,14 @@ h1, h2 {
 
   /* Entra el cartel completo y, debajo, el título y los dos accesos */
   .portada { grid-template-columns: 1fr; padding: 0 0 28px; gap: 0; }
-  .portada-foto { order: -1; height: clamp(300px, 47svh, 560px); margin-inline: auto; }
+  .portada-foto { order: -1; height: clamp(280px, 44svh, 540px); margin-inline: auto; }
   .portada-texto { padding: 18px 16px 0; width: min(100%, 560px); margin-inline: auto; }
   .portada h1 { font-size: clamp(1.9rem, 8.6vw, 3rem); text-align: center; }
   .portada-texto > p { margin: 10px auto 0; font-size: 1.0625rem; text-align: center; }
   .puertas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
-  .puerta { flex-direction: column; gap: 4px; padding: 7px 4px 9px; border-radius: 18px; font-size: 0; }   /* solo el nombre: no entra más */
-  .puerta img { width: 54px; height: 54px; flex: none; }
-  .puerta b { font-size: 1.125rem; }
+  .puerta { flex-direction: column; gap: 4px; padding: 7px 5px 8px; border-radius: 18px; font-size: .8125rem; line-height: 1.15; text-align: center; }
+  .puerta img { width: 48px; height: 48px; flex: none; }
+  .puerta b { margin-bottom: 2px; font-size: 1rem; white-space: nowrap; letter-spacing: -.02em; }
 
   .buscador { width: calc(100% - 32px); margin: 22px auto; }
   .buscador label { font-size: 1.25rem; }
