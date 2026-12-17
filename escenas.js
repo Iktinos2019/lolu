@@ -231,20 +231,23 @@ const Escenas = (() => {
 
   // ---- La portada: bailan con la canción y, si la apagan, Lola se pone a cantar ----
   const PULSO = 60 / 90, PRIMER_PULSO = .37;   // de audio/lolu-luna.mp3, en segundos. Si cambian la canción, ajustar
+  // Un paso por pulso. Los cuatro de la lámina: 0 y 1 pecho a un lado y al otro, 2 manos arriba, 3 abajo
+  const COREOGRAFIA = [0, 1, 0, 1, 2, 3, 2, 3];
   const banda = document.querySelector("#banda");
   let haciendo, vuelta = 0;
   async function tocar() {
     const que = LoluMusica.apagada() ? "silencio" : LoluMusica.suena() ? "baile" : "espera";
     if (que === haciendo || document.hidden) return;
     haciendo = que;
-    const mia = ++vuelta, sigue = () => mia === vuelta, lamina = que === "silencio" ? "escena-silencio" : "escena-baile";
+    const mia = ++vuelta, sigue = () => mia === vuelta, lamina = que === "silencio" ? "escena-silencio-2" : "escena-regueton", poses = que === "silencio" ? 2 : 4;
     let img;
     try { img = await cargar(lamina); } catch { if (sigue()) haciendo = null; return; }
     if (!sigue()) return;
     const actriz = document.createElement("div");
     actriz.className = "actriz";
     actriz.style.backgroundImage = `url("${img.src}")`;
-    actriz.style.aspectRatio = `${img.naturalWidth / 2} / ${img.naturalHeight}`;
+    actriz.style.backgroundSize = `${poses * 100}% auto`;
+    actriz.style.aspectRatio = `${img.naturalWidth / poses} / ${img.naturalHeight}`;
     banda.replaceChildren(actriz);
     const decir = (texto, lado) => {
       banda.querySelector(".dice")?.remove();
@@ -261,21 +264,27 @@ const Escenas = (() => {
     };
 
     if (que === "espera") {   // el navegador no deja sonar nada hasta el primer toque
-      banda.setAttribute("aria-label", "Lola y Luna con lentes de estrella, listas para bailar");
+      banda.setAttribute("aria-label", "Lola y Luna con gorra y cadena, listas para bailar");
       decir("¡Tocá y bailo!", "de-luna");
       mover([t(0), t(0, 0, 0, 1.015, .98), t(0)], { duration: 1400 });
     } else if (que === "baile") {
-      banda.setAttribute("aria-label", "Lola y Luna bailan con lentes de estrella");
-      cargar("escena-silencio").catch(() => {});   // lista por si la apagan
+      banda.setAttribute("aria-label", "Lola y Luna bailan reguetón con gorra y cadena");
+      cargar("escena-silencio-2").catch(() => {});   // lista por si la apagan
       if (quieto.matches) return;
-      // Un paso por pulso: izquierda, derecha
-      const dos = PULSO * 2000, abajo = t(0, 0, 0, 1.05, .94);
+      const toda = PULSO * 1000 * COREOGRAFIA.length, bajo = t(0, 0, 0, 1.06, .93);
+      // Dos rebotes por pulso, el primero más hondo, y el cuerpo se carga para el lado del paso
+      const rebote = COREOGRAFIA.flatMap((p, i) => {
+        const lado = p === 3 ? 0 : p === 2 ? -1 : p ? 1 : -1;
+        return p === 3
+          ? [bajo, t(-2, 0, -2.5, 1.03, .97), t(2, 0, 2.5, 1.05, .95), t(-2, 0, -2.5, 1.03, .97)]
+          : [bajo, t(3 * lado, p === 2 ? -5 : -2, 2.5 * lado), t(1.5 * lado, 0, lado, 1.03, .97), t(3.5 * lado, p === 2 ? -4 : -1.5, 3 * lado)];
+      });
       const pasos = [
-        actriz.animate([{ backgroundPositionX: "0%", easing: "step-end" }, { backgroundPositionX: "100%", offset: .5, easing: "step-end" }, { backgroundPositionX: "100%" }], { duration: dos, iterations: Infinity }),
-        actriz.animate([abajo, t(-3, -5, -3), abajo, t(3, -5, 3), abajo], { duration: dos, iterations: Infinity }),
+        actriz.animate([...COREOGRAFIA, COREOGRAFIA[0]].map((p) => ({ backgroundPositionX: `${p * 100 / 3}%`, easing: "step-end" })), { duration: toda, iterations: Infinity }),
+        actriz.animate([...rebote, bajo].map((c) => ({ ...c, easing: "ease-in-out" })), { duration: toda, iterations: Infinity }),
       ];
       do {
-        const van = ((LoluMusica.segundo() - PRIMER_PULSO) * 1000 % dos + dos) % dos;
+        const van = ((LoluMusica.segundo() - PRIMER_PULSO) * 1000 % toda + toda) % toda;
         for (const p of pasos) p.currentTime = van;
       } while (await luego(4000));
     } else {
