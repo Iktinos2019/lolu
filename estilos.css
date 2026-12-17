@@ -48,6 +48,7 @@ h1, h2 { font-family: var(--titulo); font-weight: 800; line-height: 1.02; letter
 .instalar .borde { stroke: var(--luz); stroke-width: 6.4; }
 .boton-grande { min-height: 54px; padding-inline: 28px; font-size: 1.125rem; }
 
+.marca { flex: none; }
 .marca img { height: 62px; width: auto; }
 .marca-pie { width: 190px; height: auto; }
 
@@ -85,11 +86,13 @@ h1, h2 { font-family: var(--titulo); font-weight: 800; line-height: 1.02; letter
 #banda .dice.de-luna { left: calc(50% + 124px); translate: none; }
 #banda .dice::after { top: calc(50% - 7px); left: 100%; border: 7px solid transparent; border-left-color: #FFE14D; border-right: 0; }
 #banda .dice.de-luna::after { left: -7px; border: 7px solid transparent; border-right-color: #FFE14D; border-left: 0; }
-.portada-foto {
-  height: clamp(640px, 100vh - 70px, 960px); width: auto; clip-path: inset(0 0 4px);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
-}
+/* Recortada, sin fondo: están parados delante de la pared, con luz atrás, sombra sobre ella y sombra en el piso */
+.portada-foto { position: relative; isolation: isolate; height: clamp(480px, min(100vh - 130px, 53vw), 820px); aspect-ratio: 925 / 1264; margin: 26px 24px 34px; }
+.portada-foto img { height: 100%; width: 100%; filter: drop-shadow(0 .6vh .5vh rgb(60 0 28 / .45)) drop-shadow(1.2vh 2vh 2vh rgb(60 0 28 / .42)); }
+.portada-foto::before, .portada-foto::after { content: ""; position: absolute; z-index: -1; }
+.portada-foto::before { inset: -12% -30%; background: radial-gradient(closest-side, rgb(255 120 180 / .5), rgb(255 70 150 / .2) 55%, transparent); }
+.portada-foto::after { left: -5%; right: -5%; bottom: -3.2%; height: 9%; background: radial-gradient(closest-side, rgb(45 0 20 / .75), rgb(45 0 20 / .4) 55%, transparent); }
+.portada-texto { padding-block: 32px; }
 .puertas { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 36px; }
 .puerta {
   display: flex; align-items: center; gap: 14px; padding: 8px 22px 8px 8px; border-radius: 44px;
@@ -242,6 +245,15 @@ h1, h2 {
 .barra, .portada, .comprar, .pie, .saldo, .error { text-shadow: var(--relieve-luz); }
 @media (forced-colors: active) { h1, h2 { color: CanvasText; background: none; filter: none; } }
 
+@media (max-width: 1240px) {
+  .barra { gap: 14px; }
+  .barra nav { gap: 14px; font-size: .9375rem; line-height: 1.2; align-items: center; }
+  .musica + .musica { margin-left: -4px; }
+  .barra .abrir-pedido { padding-inline: 12px; white-space: nowrap; }
+}
+@media (min-width: 901px) and (max-width: 1240px) {
+  .barra .instalar { gap: 0; padding-inline: 12px; font-size: 0; }   /* queda solo la flecha */
+}
 @media (max-width: 900px) {
   html { scroll-padding-top: calc(64px + env(safe-area-inset-top)); }
   body { padding-bottom: calc(66px + env(safe-area-inset-bottom)); -webkit-tap-highlight-color: transparent; }
@@ -255,7 +267,7 @@ h1, h2 {
 
   /* Entra el cartel completo y, debajo, el título y los dos accesos */
   .portada { grid-template-columns: 1fr; padding: 0 0 28px; gap: 0; }
-  .portada-foto { order: -1; height: clamp(240px, 36svh, 540px); margin-inline: auto; }
+  .portada-foto { order: -1; height: clamp(230px, 34svh, 540px); margin: 10px auto 4px; }
   .portada-texto { padding: 18px 16px 0; width: min(100%, 560px); margin-inline: auto; }
   .portada h1 { font-size: clamp(1.9rem, 8.6vw, 3rem); text-align: center; }
   #banda { height: 146px; margin: 12px auto 0; }

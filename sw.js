@@ -1,9 +1,9 @@
 /* LOLU sin conexion. Siempre busca primero la version publicada; si no hay internet usa la copia.
    No hace falta cambiar nada aca al publicar productos o precios. */
-const CACHE = "lolu-v5";
+const CACHE = "lolu-v6";
 const BASE = ["./", "estilos.css", "productos.js", "dibujos.js", "tienda.js", "escenas.js", "musica.js", "sonidos.js", "api.js", "app.webmanifest",
   "cuenta.html", "cuenta.css", "cuenta.js", "comun.js", "admin.html", "admin.js",
-  "img/logo.webp", "img/portada-navidad.webp", "img/lola.webp", "img/luna.webp", "img/pared.webp", "img/madera.webp", "img/icono-192.png"];
+  "img/logo.webp", "img/portada-recortada.webp", "img/lola.webp", "img/luna.webp", "img/pared.webp", "img/madera.webp", "img/icono-192.png"];
 
 const guardarBase = async () => {
   const c = await caches.open(CACHE);
