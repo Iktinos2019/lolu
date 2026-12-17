@@ -23,11 +23,11 @@ const Sonidos = (() => {
     i ? param.exponentialRampToValueAtTime(v, t + m * dura) : param.setValueAtTime(v, t));
 
   // Una voz de animal: la garganta (tono con armónicos y algo de aire) pasa por la boca (filtros que se abren y cierran)
-  function voz(destino, inicio, { dura, tono, volumen, boca, aire = 0, temblor = 0 }) {
+  function voz(destino, inicio, { dura, tono, volumen, boca, aire = 0, temblor = 0, techo = 3800 }) {
     const t = ctx.currentTime + .01 + inicio, fin = t + dura + .03;
     const garganta = ctx.createGain(), cuerpo = ctx.createGain(), suave = ctx.createBiquadFilter();
     suave.type = "lowpass";
-    suave.frequency.value = 3800;
+    suave.frequency.value = techo;
     recorrer(cuerpo.gain, t, dura, volumen);
 
     const o = ctx.createOscillator();
@@ -84,15 +84,15 @@ const Sonidos = (() => {
     ],
   });
 
-  // "Miau": boca cerrada (mi), se abre (a) y se redondea (u)
+  // "Miau" de gatita: agudo, cortito y finito; boca cerrada (mi), se abre (a) y se redondea (u)
   const miau = (destino) => voz(destino, 0, {
-    dura: .72, aire: .05, temblor: 7,
-    tono: [[0, 470], [.25, 700], [.5, 660], [1, 400]],
-    volumen: [[0, .001], [.12, .5], [.35, 1], [.65, .7], [1, .001]],
+    dura: .55, aire: .03, temblor: 14, techo: 6500,
+    tono: [[0, 780], [.3, 1180], [.55, 1100], [1, 720]],
+    volumen: [[0, .001], [.12, .5], [.35, 1], [.65, .65], [1, .001]],
     boca: [
-      { de: [[0, 420], [.4, 1000], [1, 450]], q: 3, fuerza: 1 },
-      { de: [[0, 2300], [.4, 1650], [1, 850]], q: 6, fuerza: .6 },
-      { de: [[0, 3100], [1, 2700]], q: 7, fuerza: .2 },
+      { de: [[0, 800], [.4, 1500], [1, 780]], q: 2.5, fuerza: 1 },
+      { de: [[0, 3300], [.4, 2600], [1, 1500]], q: 5, fuerza: .6 },
+      { de: [[0, 4600], [1, 4000]], q: 6, fuerza: .2 },
     ],
   });
 
@@ -104,7 +104,7 @@ const Sonidos = (() => {
     vaciar:  () => { nota(520, 420, 0, .1); nota(400, 300, .09, .1); nota(290, 150, .18, .18); },
     enviar:  () => [523, 659, 784, 1047].forEach((f, i) => nota(f, f * 1.005, i * .075, i === 3 ? .35 : .13)),
     lola:    () => hablar(1.6, (d) => { guau(d, 0, 1); guau(d, .25, 1.08); }),
-    luna:    () => hablar(1.6, miau),
+    luna:    () => hablar(1.2, miau),
   };
 
   // Del más particular al más general
