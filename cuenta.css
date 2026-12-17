@@ -18,6 +18,7 @@
 .saludo { height: 170px; width: auto; margin: 0 auto 10px; }
 #entrada h1 { text-align: center; }
 .cajas, .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
+.crear-primero #f-crear { order: -1; }
 .angosta { width: min(420px, 100%); margin: 24px auto; }
 
 /* Formularios */

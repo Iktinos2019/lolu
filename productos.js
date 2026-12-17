@@ -12,6 +12,7 @@ const TIENDA = {
   instagram: "",   // solo el usuario, sin @
   zona: "",        // ejemplo: "Entregas en tu zona"
   horario: "",     // ejemplo: "Lunes a sábado de 9 a 19"
+  soloConCuenta: true,   // sin cuenta no se ve ni se pide nada. Con false, la tienda queda abierta a todos
   tarjeta: true,   // avisa que se puede pagar con tarjeta (Handy). Con false no aparece
 };
 

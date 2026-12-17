@@ -18,7 +18,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilos.css">
 </head>
-<body>
+<body class="cerrada">
+<script>try { if (localStorage.getItem("lolu-sesion")) document.body.classList.remove("cerrada"); } catch { /* sin almacenamiento */ }</script>
 <a class="saltar" href="#lola">Ir a los regalos</a>
 
 <header class="barra">
@@ -39,6 +40,11 @@
     <div class="portada-texto">
       <h1>Regalos elegidos por Lola y Luna</h1>
       <div id="banda" role="img" aria-label="Lola y Luna"></div>
+      <div class="registro">
+        <p>Creá tu cuenta para ver la tienda, hacer pedidos y sumar puntos. Es gratis.</p>
+        <a class="boton boton-grande" href="cuenta.html?para=crear">Crear mi cuenta</a>
+        <a class="boton boton-grande boton-oro" href="cuenta.html?para=entrar">Ya tengo cuenta</a>
+      </div>
       <div class="puertas">
         <a class="puerta" href="#lola"><img src="img/icono-salir.webp" alt="" width="72" height="72"><span><b>Para salir</b> Vasos, bolsos y juguetes</span></a>
         <a class="puerta" href="#luna"><img src="img/icono-casa.webp" alt="" width="72" height="72"><span><b>Para la casa</b> Perfumes, adornos y ropa</span></a>

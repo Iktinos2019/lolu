@@ -6,8 +6,17 @@
   const cuentaWa = TIENDA.whatsapp.replace(/^@/, "");
   $("#olvide").href = `https://wa.me/${cuentaWa}?text=${encodeURIComponent("¡Hola LOLU! Olvidé la contraseña de mi cuenta.")}`;
 
+  // Quien viene de la tienda cerrada (?para=crear o ?para=entrar) vuelve a ella al terminar
+  const para = new URLSearchParams(location.search).get("para");
+  if (para) {
+    $("#entrada h1").textContent = para === "crear" ? "Creá tu cuenta" : "Entrá a tu cuenta";
+    $("#entrada .centro").textContent = "Con tu cuenta ves la tienda, hacés pedidos y sumás puntos para los sorteos.";
+    $(".cajas").classList.toggle("crear-primero", para === "crear");
+  }
+
   function pantalla() {
     const hay = Boolean(LOLU.sesion());
+    if (hay && para) { location.replace("./"); return; }
     $("#entrada").hidden = hay;
     $("#adentro").hidden = !hay;
     if (hay) cargar();
@@ -76,7 +85,7 @@
   alEnviar("#f-crear", async (d, f) => {
     const s = await LOLU.registrar(d.correo.trim(), d.contra, { nombre: d.nombre.trim(), telefono: d.telefono.trim() });
     f.reset();
-    if (s) { pantalla(); avisar("Tu cuenta está lista"); scrollTo(0, 0); }
+    if (s) { pantalla(); if (!para) { avisar("Tu cuenta está lista"); scrollTo(0, 0); } }
     else avisar("Te mandamos un correo para confirmar la cuenta");
   });
   alEnviar("#f-datos", async (d) => {

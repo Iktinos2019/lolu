@@ -12,6 +12,17 @@
   const esUsuario = /[a-z]/i.test(cuenta);
   const enlaceWa = "https://wa.me/" + (esUsuario ? encodeURIComponent(cuenta.toLowerCase()) : cuenta.replace(/\D/g, ""));
 
+  // ---- Sin cuenta, la tienda queda cerrada ----
+  const cerrada = () => Boolean(TIENDA.soloConCuenta && LOLU.activa && !LOLU.sesion());
+  function revisarPuerta() {
+    document.body.classList.toggle("cerrada", cerrada());
+    if (cerrada()) for (const d of document.querySelectorAll("#pedido[open]")) d.close();
+  }
+  revisarPuerta();
+  addEventListener("pageshow", revisarPuerta);
+  addEventListener("storage", revisarPuerta);
+  if (LOLU.activa && LOLU.sesion()) LOLU.token().catch(revisarPuerta);   // si la sesión venció, se borra y hay que entrar
+
   // ---- Pedido guardado en el navegador: { id: { cant, nota } } ----
   let pedido = {};
   try {
@@ -159,7 +170,7 @@
   // ---- Eventos ----
   const panel = $("#pedido");
   const mascotas = (gesto) => Escenas.carrito(Object.keys(pedido).length ? "lleno" : "vacio", gesto);
-  function abrirPedido() { dibujarPedido(); panel.showModal(); mascotas(); }
+  function abrirPedido() { if (cerrada()) { location.href = "cuenta.html?para=entrar"; return; } dibujarPedido(); panel.showModal(); mascotas(); }
   panel.addEventListener("close", () => { if (!panel.open) Escenas.carrito(null); });   // el aviso llega tarde: puede estar abierto de nuevo
   document.addEventListener("click", (e) => {
     const agregar = e.target.closest("[data-agregar]");
