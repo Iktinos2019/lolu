@@ -85,7 +85,7 @@ h1, h2 { font-family: var(--titulo); font-weight: 800; line-height: 1.02; letter
   background: linear-gradient(#FFF09A, #FFCB2E); color: var(--tinta); text-decoration: none; line-height: 1.25; text-shadow: var(--relieve); box-shadow: 0 5px 0 #B87700;
 }
 .puerta img { border-radius: 50%; width: 72px; height: 72px; object-fit: cover; object-position: top; background: var(--pared-luna); }
-.puerta-limpieza img { object-fit: contain; padding: 8px; background: var(--pared-limpieza); }
+.puerta-limpieza img { background: var(--pared-limpieza); }
 .puerta b { display: block; font: 800 1.5rem/1.1 var(--titulo); color: var(--magenta-osc); }
 .puerta:hover { background: #FFE14D; }
 
