@@ -229,6 +229,74 @@ const Escenas = (() => {
     }
   }
 
+  // ---- La portada: bailan con la canción y, si la apagan, Lola se pone a cantar ----
+  const PULSO = 60 / 90, PRIMER_PULSO = .37;   // de audio/lolu-luna.mp3, en segundos. Si cambian la canción, ajustar
+  const banda = document.querySelector("#banda");
+  let haciendo, vuelta = 0;
+  async function tocar() {
+    const que = LoluMusica.apagada() ? "silencio" : LoluMusica.suena() ? "baile" : "espera";
+    if (que === haciendo || document.hidden) return;
+    haciendo = que;
+    const mia = ++vuelta, sigue = () => mia === vuelta, lamina = que === "silencio" ? "escena-silencio" : "escena-baile";
+    let img;
+    try { img = await cargar(lamina); } catch { if (sigue()) haciendo = null; return; }
+    if (!sigue()) return;
+    const actriz = document.createElement("div");
+    actriz.className = "actriz";
+    actriz.style.backgroundImage = `url("${img.src}")`;
+    actriz.style.aspectRatio = `${img.naturalWidth / 2} / ${img.naturalHeight}`;
+    banda.replaceChildren(actriz);
+    const decir = (texto, lado) => {
+      banda.querySelector(".dice")?.remove();
+      if (!texto) return;
+      const b = document.createElement("b");
+      b.className = `dice ${lado}`;
+      b.textContent = texto;
+      banda.append(b);
+    };
+    const luego = async (ms) => { await esperar(ms); return sigue(); };
+    const mover = (cuadros, opciones) => {
+      for (const a of actriz.getAnimations()) a.cancel();
+      if (!quieto.matches) actriz.animate(cuadros, { easing: "ease-in-out", iterations: Infinity, ...opciones });
+    };
+
+    if (que === "espera") {   // el navegador no deja sonar nada hasta el primer toque
+      banda.setAttribute("aria-label", "Lola y Luna con lentes de estrella, listas para bailar");
+      decir("¡Tocá y bailo!", "de-luna");
+      mover([t(0), t(0, 0, 0, 1.015, .98), t(0)], { duration: 1400 });
+    } else if (que === "baile") {
+      banda.setAttribute("aria-label", "Lola y Luna bailan con lentes de estrella");
+      cargar("escena-silencio").catch(() => {});   // lista por si la apagan
+      if (quieto.matches) return;
+      // Un paso por pulso: izquierda, derecha
+      const dos = PULSO * 2000, abajo = t(0, 0, 0, 1.05, .94);
+      const pasos = [
+        actriz.animate([{ backgroundPositionX: "0%", easing: "step-end" }, { backgroundPositionX: "100%", offset: .5, easing: "step-end" }, { backgroundPositionX: "100%" }], { duration: dos, iterations: Infinity }),
+        actriz.animate([abajo, t(-3, -5, -3), abajo, t(3, -5, 3), abajo], { duration: dos, iterations: Infinity }),
+      ];
+      do {
+        const van = ((LoluMusica.segundo() - PRIMER_PULSO) * 1000 % dos + dos) % dos;
+        for (const p of pasos) p.currentTime = van;
+      } while (await luego(4000));
+    } else {
+      banda.setAttribute("aria-label", "Sin música, Lola canta con un cepillo y Luna se tapa las orejas");
+      decir("¿Eh? ¿Y la música?", "de-luna");
+      if (!await luego(1700)) return;
+      actriz.classList.add("remate");
+      mover([t(0, 0, -1.5), t(0, -2, 1.5, 1.01, 1.03), t(0, 0, -1.5)], { duration: 620 });
+      for (const [texto, lado] of [["¡Canto yo!", "de-lola"], ["¡Nooo!", "de-luna"], ["¡La la laaa!", "de-lola"], ["¡Mis orejas!", "de-luna"], ["¡Laaaaaa!", "de-lola"]]) {
+        decir(texto, lado);
+        if (!await luego(1900)) return;
+      }
+      decir("¡Prendé la música!", "de-luna");
+    }
+  }
+  if (banda) {
+    addEventListener("lolu-musica", tocar);
+    document.addEventListener("visibilitychange", tocar);
+    tocar();
+  }
+
   return {
     carrito,
     tiene: (id) => id in CHISTES,

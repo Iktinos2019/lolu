@@ -1,5 +1,5 @@
 /* Sonidos de los botones. Los genera el navegador: no hay archivos que descargar y andan sin internet.
-   Se callan con el mismo botón que la música (musica.js). */
+   Se callan con el botón del parlante, aparte de la música, y el celular lo recuerda. */
 const Sonidos = (() => {
   const VOLUMEN = .22;
   let ctx, salida;
@@ -206,7 +206,7 @@ const Sonidos = (() => {
   ];
 
   function sonar(tipo) {
-    if (window.LoluMusica?.apagada()) return;
+    if (callados) return;
     try {
       if (!ctx) {
         ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -218,6 +218,28 @@ const Sonidos = (() => {
       else ctx.resume().then(TIPOS[tipo]).catch(() => {});
     } catch { /* sin sonido: los botones funcionan igual */ }
   }
+
+  // ---- Botón del parlante, al lado del de la música ----
+  const CALLADOS = "lolu-sonidos-apagados";
+  let callados = false;
+  const anotar = () => { try { localStorage.setItem(CALLADOS, callados ? "si" : "no"); } catch { /* sin almacenamiento */ } };
+  try {
+    // Antes había un solo botón: quien había apagado todo sigue con todo apagado
+    callados = (localStorage.getItem(CALLADOS) ?? localStorage.getItem("lolu-musica-apagada")) === "si";
+    anotar();
+  } catch { /* sin almacenamiento */ }
+  const boton = document.createElement("button");
+  boton.type = "button";
+  boton.className = "musica parlante";
+  boton.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="llena" d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="ondas" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="tachada" d="M16 9.500l5 5M21 9.500l-5 5"/></svg>`;
+  const mostrar = () => {
+    boton.classList.toggle("suena", !callados);
+    boton.title = callados ? "Encender los sonidos" : "Apagar los sonidos";
+    boton.setAttribute("aria-label", boton.title);
+  };
+  boton.addEventListener("click", () => { callados = !callados; anotar(); mostrar(); if (callados) ultima?.gain.setTargetAtTime(0, ctx.currentTime, .015); });
+  mostrar();
+  document.querySelector(".barra .musica")?.after(boton);
 
   document.addEventListener("click", (e) => {
     for (const [que, cual] of CUAL) {

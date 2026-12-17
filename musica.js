@@ -1,4 +1,5 @@
-/* La canción de LOLU. Viene encendida; el botón de la barra la apaga y el celular lo recuerda.
+/* La canción de LOLU. Viene encendida; el botón de la nota la apaga y el celular lo recuerda.
+   Los sonidos de los botones tienen su propio botón, el del parlante (sonidos.js).
    Los navegadores no permiten sonido hasta el primer toque: si la bloquean, arranca con ese toque. */
 (() => {
   const CANCION = "audio/lolu-luna.mp3", VOLUMEN = .35;
@@ -19,17 +20,18 @@
   const boton = document.createElement("button");
   boton.type = "button";
   boton.className = "musica";
-  boton.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="ondas" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="tachada" d="M16 9.500l5 5M21 9.500l-5 5"/></svg>`;
+  boton.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V6l10.500-2.500v11.800M9 10l10.500-2.500"/><circle class="llena" cx="6.500" cy="17.500" r="2.500"/><circle class="llena" cx="17" cy="15.300" r="2.500"/><path class="tachada" d="M3 3.500l18 17.500"/></svg>`;
   const barra = document.querySelector(".barra");
   (barra.querySelector("nav") || barra.querySelector(".marca")).after(boton);
 
-  let sinCancion = false;   // sin internet no hay canción, pero el botón igual calla los sonidos
+  let sinCancion = false;   // sin internet no hay canción, pero el botón igual maneja el baile de la portada
   // El botón muestra lo que pasa de verdad: si todavía no suena, ofrece encenderla
   const mostrar = () => {
     const suena = sinCancion ? querida : !audio.paused;
     boton.classList.toggle("suena", suena);
-    boton.title = suena ? "Apagar música y sonidos" : "Encender música y sonidos";
+    boton.title = suena ? "Apagar la música" : "Encender la música";
     boton.setAttribute("aria-label", boton.title);
+    dispatchEvent(new Event("lolu-musica"));   // Lola y Luna bailan o no (escenas.js)
   };
   audio.addEventListener("play", mostrar);
   audio.addEventListener("pause", mostrar);
@@ -60,7 +62,8 @@
   addEventListener("pagehide", () => { usar(sesion, (d) => d.setItem(MINUTO, audio.currentTime)); audio.pause(); });
   addEventListener("pageshow", (e) => { if (e.persisted) sonar(); });
 
-  window.LoluMusica = { apagada: () => !querida };   // los sonidos de los botones la consultan
+  // Las consulta el baile de la portada (escenas.js)
+  window.LoluMusica = { apagada: () => !querida, suena: () => sinCancion ? querida : !audio.paused, segundo: () => audio.currentTime };
   mostrar();
   if (querida) { for (const t of TOQUES) addEventListener(t, alTocar, true); sonar(); }
 })();

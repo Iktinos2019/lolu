@@ -65,7 +65,9 @@ h1, h2 { font-family: var(--titulo); font-weight: 800; line-height: 1.02; letter
 .musica { flex: none; width: 44px; height: 44px; padding: 9px; border: 0; border-radius: 12px; background: linear-gradient(#FFF09A, #FFD21F); color: var(--magenta-osc); box-shadow: 0 4px 0 #B87700; cursor: pointer; }
 .musica:hover { background: #FFE14D; }
 .musica svg { display: block; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.musica path:first-child { fill: currentColor; }
+.musica .llena { fill: currentColor; }
+.musica + .musica { margin-left: -16px; }   /* los dos juntos */
+.musica:not(.suena) { background: linear-gradient(#F7C9DD, #E79BBF); box-shadow: 0 4px 0 #8F4168; }
 .musica.suena .tachada, .musica:not(.suena) .ondas { display: none; }
 
 /* Portada */
@@ -75,7 +77,14 @@ h1, h2 { font-family: var(--titulo); font-weight: 800; line-height: 1.02; letter
   background: var(--textura), radial-gradient(circle at 70% 35%, #F01A86, #CC0464 45%, #B00056); background-blend-mode: hard-light; color: var(--luz); overflow: hidden;
 }
 .portada h1 { font-size: clamp(2.6rem, 5.6vw, 5rem); }
-.portada-texto > p { margin-top: 22px; max-width: 34ch; font-size: 1.3rem; line-height: 1.45; }
+/* Lola y Luna bailan con la canción (escenas.js); los globos van a los costados */
+#banda { position: relative; width: min(100%, 540px); height: 240px; margin-top: 30px; }
+#banda .actriz { height: 100%; }
+#banda .dice { top: 14%; max-width: calc(50% - 124px); background: #FFE14D; color: var(--magenta-osc); text-shadow: var(--relieve); }
+#banda .dice.de-lola { left: auto; right: calc(50% + 124px); translate: none; }
+#banda .dice.de-luna { left: calc(50% + 124px); translate: none; }
+#banda .dice::after { top: calc(50% - 7px); left: 100%; border: 7px solid transparent; border-left-color: #FFE14D; border-right: 0; }
+#banda .dice.de-luna::after { left: -7px; border: 7px solid transparent; border-right-color: #FFE14D; border-left: 0; }
 .portada-foto {
   height: clamp(640px, 100vh - 70px, 960px); width: auto; clip-path: inset(0 0 4px);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
@@ -240,15 +249,19 @@ h1, h2 {
   .barra { justify-content: space-between; padding: calc(4px + env(safe-area-inset-top)) 16px 6px; }
   .barra { gap: 10px; }
   .barra .musica { margin-left: auto; }
+  .barra .parlante { margin-left: 0; }
   .barra nav, .barra .abrir-pedido { display: none; }
   .marca img { height: 54px; }
 
   /* Entra el cartel completo y, debajo, el título y los dos accesos */
   .portada { grid-template-columns: 1fr; padding: 0 0 28px; gap: 0; }
-  .portada-foto { order: -1; height: clamp(280px, 44svh, 540px); margin-inline: auto; }
+  .portada-foto { order: -1; height: clamp(240px, 36svh, 540px); margin-inline: auto; }
   .portada-texto { padding: 18px 16px 0; width: min(100%, 560px); margin-inline: auto; }
   .portada h1 { font-size: clamp(1.9rem, 8.6vw, 3rem); text-align: center; }
-  .portada-texto > p { margin: 10px auto 0; font-size: 1.0625rem; text-align: center; }
+  #banda { height: 146px; margin: 12px auto 0; }
+  #banda .dice { max-width: calc(50% - 78px); }
+  #banda .dice.de-lola { right: calc(50% + 78px); }
+  #banda .dice.de-luna { left: calc(50% + 78px); }
   .puertas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
   .puerta { flex-direction: column; gap: 4px; padding: 7px 5px 8px; border-radius: 18px; font-size: .8125rem; line-height: 1.15; text-align: center; }
   .puerta img { width: 48px; height: 48px; flex: none; }
@@ -281,6 +294,14 @@ h1, h2 {
   .fichas .cuenta.vacia { display: none; }
   #aviso { bottom: calc(80px + env(safe-area-inset-bottom)); }
   #pedido { padding-top: calc(16px + env(safe-area-inset-top)); }
+}
+@media (max-width: 420px) {
+  .barra { gap: 8px; padding-inline: 12px; }
+  .marca img { height: 46px; }
+  #banda .dice { max-width: calc(50% - 72px); padding: 4px 7px; font-size: .875rem; }
+  #banda .dice.de-lola { right: calc(50% + 72px); }
+  #banda .dice.de-luna { left: calc(50% + 72px); }
+  .barra .instalar { gap: 6px; padding-inline: 10px; font-size: .9375rem; }
 }
 @media (max-width: 520px) {
   .pared .ancho { width: 100%; }
