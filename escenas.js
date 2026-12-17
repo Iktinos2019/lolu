@@ -13,7 +13,7 @@ const Escenas = (() => {
     "sandalias":         { lamina: "sandalias", dice: "¡Ahora sí!", gesto: "salta" },
     "juguetes":          { lamina: "juguete", dice: "¡Es mío!", gesto: "corre" },
     "perfume-mujer":     { lamina: "perfume-mujer", dice: "¡Achís!", gesto: "estornuda" },
-    "perfume-hombre":    { lamina: "perfume-hombre", dice: "Soy irresistible", gesto: "rie" },
+    "perfume-hombre":    { lamina: "perfume-hombre-2", dice: "Soy irresistible", gesto: "rie" },
     "perfumador-textil": { lamina: "perfumador", dice: "Cinco minutitos", gesto: "ronca" },
     "inciensos":         { lamina: "incienso", dice: "Om... ¿hay atún?", gesto: "rie" },
     "adornos":           { lamina: "adorno", dice: "Fue Lola", gesto: "empuja" },
