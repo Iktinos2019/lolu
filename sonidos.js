@@ -23,7 +23,7 @@ const Sonidos = (() => {
     i ? param.exponentialRampToValueAtTime(v, t + m * dura) : param.setValueAtTime(v, t));
 
   // Una voz de animal: la garganta (tono con armónicos y algo de aire) pasa por la boca (filtros que se abren y cierran)
-  function voz(destino, inicio, { dura, tono, volumen, boca, aire = 0, temblor = 0, techo = 3800 }) {
+  function voz(destino, inicio, { dura, tono, volumen, boca, aire = 0, temblor = 0, ronca = 0, techo = 3800 }) {
     const t = ctx.currentTime + .01 + inicio, fin = t + dura + .03;
     const garganta = ctx.createGain(), cuerpo = ctx.createGain(), suave = ctx.createBiquadFilter();
     suave.type = "lowpass";
@@ -36,6 +36,19 @@ const Sonidos = (() => {
     o.connect(garganta);
     o.start(t); o.stop(fin);
 
+    // Voz forzada: una segunda vibración a la mitad del tono y un tope que la satura, como al ladrar
+    let salidaGarganta = garganta;
+    if (ronca) {
+      const mitad = ctx.createOscillator(), cuanta = ctx.createGain(), tope = ctx.createWaveShaper();
+      mitad.type = "sawtooth";
+      recorrer(mitad.frequency, t, dura, tono.map(([m, v]) => [m, v / 2]));
+      cuanta.gain.value = ronca;
+      mitad.connect(cuanta).connect(garganta);
+      mitad.start(t); mitad.stop(fin);
+      tope.curve = Float32Array.from({ length: 257 }, (_, i) => Math.tanh((i / 128 - 1) * 2.5));
+      garganta.connect(tope);
+      salidaGarganta = tope;
+    }
     if (temblor) {
       const v = ctx.createOscillator(), cuanto = ctx.createGain();
       v.frequency.value = 6.5;
@@ -49,6 +62,13 @@ const Sonidos = (() => {
       const s = ctx.createBufferSource();
       s.buffer = ruido;
       s.connect(garganta);
+      if (ronca) {   // el mismo aire hace temblar el tono de forma irregular
+        const lento = ctx.createBiquadFilter(), g = ctx.createGain();
+        lento.type = "lowpass";
+        lento.frequency.value = 220;
+        g.gain.value = 900 * ronca;
+        s.connect(lento).connect(g).connect(o.frequency);
+      }
       s.start(t);
     }
     for (const { de, q, fuerza } of boca) {
@@ -57,7 +77,7 @@ const Sonidos = (() => {
       b.Q.value = q;
       recorrer(b.frequency, t, dura, de);
       g.gain.value = fuerza;
-      garganta.connect(b).connect(g).connect(cuerpo);
+      salidaGarganta.connect(b).connect(g).connect(cuerpo);
     }
     cuerpo.connect(suave).connect(destino);
   }
@@ -72,17 +92,36 @@ const Sonidos = (() => {
     decir(ultima);
   };
 
-  // "Guau" de perrita chica: corto, con golpe al principio y la boca que se abre y se cierra
-  const guau = (destino, inicio, agudo) => voz(destino, inicio, {
-    dura: .19, aire: .35,
-    tono: [[0, 300 * agudo], [.25, 520 * agudo], [1, 230 * agudo]],
-    volumen: [[0, .001], [.08, 1], [.4, .7], [1, .001]],
-    boca: [
-      { de: [[0, 500], [.3, 1050], [1, 480]], q: 3, fuerza: 1 },
-      { de: [[0, 1100], [.3, 1750], [1, 900]], q: 5, fuerza: .6 },
-      { de: [[0, 2700], [1, 2500]], q: 6, fuerza: .2 },
-    ],
-  });
+  // "Guau" de caniche: arranca de golpe, sube y cae enseguida, con la voz áspera y un resoplido al final.
+  // Cada ladrido sale un poco distinto, como los de verdad
+  const guau = (destino, inicio, agudo, fuerza) => {
+    const a = agudo * (.96 + Math.random() * .08), largo = .17 + Math.random() * .03;
+    voz(destino, inicio, {
+      dura: largo, aire: .55, ronca: .45, techo: 5200,
+      tono: [[0, 380 * a], [.18, 760 * a], [.45, 640 * a], [1, 300 * a]],
+      volumen: [[0, .001], [.05, fuerza], [.35, fuerza * .75], [.7, fuerza * .18], [1, .001]],
+      boca: [
+        { de: [[0, 520], [.25, 1250], [1, 560]], q: 2.2, fuerza: 1 },
+        { de: [[0, 1300], [.25, 2200], [1, 1200]], q: 3.5, fuerza: .7 },
+        { de: [[0, 3400], [1, 3000]], q: 4, fuerza: .3 },
+      ],
+    });
+  };
+
+  // Rebote corto en las paredes, para que suene en un lugar y no dentro del parlante
+  const enLaSala = (destino) => {
+    const entrada = ctx.createGain();
+    entrada.connect(destino);
+    for (const [demora, fuerza] of [[.019, .22], [.037, .16], [.061, .1], [.094, .06]]) {
+      const d = ctx.createDelay(.2), g = ctx.createGain(), opaco = ctx.createBiquadFilter();
+      d.delayTime.value = demora;
+      g.gain.value = fuerza;
+      opaco.type = "lowpass";
+      opaco.frequency.value = 2200;
+      entrada.connect(d).connect(opaco).connect(g).connect(destino);
+    }
+    return entrada;
+  };
 
   // "Miau" de gatita: agudo, cortito y finito; boca cerrada (mi), se abre (a) y se redondea (u)
   const miau = (destino) => voz(destino, 0, {
@@ -103,7 +142,7 @@ const Sonidos = (() => {
     cierra:  () => nota(480, 260, 0, .09),
     vaciar:  () => { nota(520, 420, 0, .1); nota(400, 300, .09, .1); nota(290, 150, .18, .18); },
     enviar:  () => [523, 659, 784, 1047].forEach((f, i) => nota(f, f * 1.005, i * .075, i === 3 ? .35 : .13)),
-    lola:    () => hablar(1.6, (d) => { guau(d, 0, 1); guau(d, .25, 1.08); }),
+    lola:    () => hablar(1.1, (d) => { const sala = enLaSala(d); guau(sala, 0, 1, .85); guau(sala, .27, 1.06, 1); }),
     luna:    () => hablar(1.2, miau),
   };
 
