@@ -1,7 +1,8 @@
 /* Los chistes de Lola y Luna. Cada lámina de img/escenas tiene dos poses: preparación y remate.
    Se ven solas una vez cada una al detenerse frente a un producto, y de nuevo al tocarlo.
      dice    lo que dice en el remate
-     gesto   cómo se mueve en el remate (ver GESTOS)                                        */
+     gesto   cómo se mueve en el remate (ver GESTOS)
+     actua   solo en limpieza, donde están las dos: quién aparece, para que suene su voz     */
 const Escenas = (() => {
   const CHISTES = {
     "vaso-termico":      { lamina: "vaso", dice: "¡Brrr!", gesto: "tiembla" },
@@ -20,10 +21,10 @@ const Escenas = (() => {
     "cuidado-personal":  { lamina: "cuidado", dice: "Estaban ricas", gesto: "salta" },
     "toallas-humedas":   { lamina: "toallitas", dice: "Saqué una sola", gesto: "brota" },
     "ropa":              { lamina: "ropa", dice: "Es mi talle", gesto: "forcejea" },
-    "limpieza-ropa":     { lamina: "limpieza-ropa", dice: "¿Me pasé de suavizante?", gesto: "salta" },
-    "limpieza-cocina":   { lamina: "limpieza-cocina", dice: "¡Jo, jo, jo!", gesto: "rie" },
-    "limpieza-pisos":    { lamina: "limpieza-pisos", dice: "¡Piso mojado!", gesto: "cae" },
-    "limpieza-utensilios": { lamina: "limpieza-utensilios", dice: "¡Arre, escoba!", gesto: "vuela" },
+    "limpieza-ropa":     { actua: "luna", lamina: "limpieza-ropa", dice: "¿Me pasé de suavizante?", gesto: "salta" },
+    "limpieza-cocina":   { actua: "lola", lamina: "limpieza-cocina", dice: "¡Jo, jo, jo!", gesto: "rie" },
+    "limpieza-pisos":    { actua: "lola", lamina: "limpieza-pisos", dice: "¡Piso mojado!", gesto: "cae" },
+    "limpieza-utensilios": { actua: "luna", lamina: "limpieza-utensilios", dice: "¡Arre, escoba!", gesto: "vuela" },
   };
 
   // Movimiento del remate: cuadros y, si se repite, cuánto dura cada vuelta
@@ -139,10 +140,13 @@ const Escenas = (() => {
     else if (anfitriona) {
       // La de arriba va mostrando sus chistes, uno por toque
       const suyas = PRODUCTOS.filter((p) => p.con === anfitriona.dataset.anfitriona && CHISTES[p.id]);
-      if (!suyas.length || anfitriona.classList.contains("actuando")) return;
-      const n = Number(anfitriona.dataset.turno || 0);
+      if (!suyas.length) return;
+      const n = Number(anfitriona.dataset.turno || 0), sigue = anfitriona.classList.contains("actuando");
+      const { id } = suyas[(sigue ? n - 1 : n) % suyas.length];
+      if (CHISTES[id].actua) Sonidos.sonar(CHISTES[id].actua);
+      if (sigue) return;
       anfitriona.dataset.turno = n + 1;
-      actuar(anfitriona, suyas[n % suyas.length].id);
+      actuar(anfitriona, id);
     }
   });
   document.addEventListener("pointerover", (e) => {
@@ -228,6 +232,7 @@ const Escenas = (() => {
   return {
     carrito,
     tiene: (id) => id in CHISTES,
+    quien: (id) => CHISTES[id]?.actua,
     // La tienda avisa cada vez que vuelve a dibujar los estantes
     observar: () => {
       mirar.disconnect();
