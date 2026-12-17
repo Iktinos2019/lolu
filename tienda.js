@@ -19,6 +19,7 @@
     if (cerrada()) for (const d of document.querySelectorAll("#pedido[open]")) d.close();
   }
   revisarPuerta();
+  if (cerrada()) $(".invitado").hidden = !LOLU.invitacion();
   addEventListener("pageshow", revisarPuerta);
   addEventListener("storage", revisarPuerta);
   if (LOLU.activa && LOLU.sesion()) LOLU.token().catch(revisarPuerta);   // si la sesión venció, se borra y hay que entrar

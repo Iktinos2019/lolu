@@ -47,6 +47,9 @@
 .saldo h1 { font-size: 1.5rem; }
 .saldo strong { font: 800 clamp(3rem, 14vw, 4.6rem)/1 var(--titulo); letter-spacing: -.03em; }
 .saldo span { font-size: 1.2rem; font-weight: 600; }
+.invitar .codigo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 14px 0 0; }
+.invitar .codigo b { padding: 6px 16px; border: 2px dashed var(--magenta); border-radius: 12px; background: var(--campo); font: 800 1.9rem/1.2 var(--titulo); letter-spacing: .12em; color: var(--magenta-osc); user-select: all; -webkit-user-select: all; }
+#i-cuenta { margin-top: 16px; }
 #ir-panel { margin-top: 18px; }
 .sorteo form, .cobro { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
 .sorteo form label, .hoja .cobro label { margin: 0; flex: 1 1 130px; }

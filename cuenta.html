@@ -45,6 +45,7 @@
         <label>Departamento <select name="departamento" autocomplete="address-level1" required><option value="">Elegí uno</option><option>Artigas</option><option>Canelones</option><option>Cerro Largo</option><option>Colonia</option><option>Durazno</option><option>Flores</option><option>Florida</option><option>Lavalleja</option><option>Maldonado</option><option>Montevideo</option><option>Paysandú</option><option>Río Negro</option><option>Rivera</option><option>Rocha</option><option>Salto</option><option>San José</option><option>Soriano</option><option>Tacuarembó</option><option>Treinta y Tres</option></select></label>
         <label>Correo <input name="correo" type="email" autocomplete="email" required></label>
         <label>Contraseña, 8 caracteres o más <input name="contra" type="password" autocomplete="new-password" minlength="8" required></label>
+        <label>Código de invitación, si tenés <input name="invitacion" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" pattern="\s*[A-Za-z0-9]{6}\s*" title="Son 6 letras o números"></label>
         <label class="tilde"><input name="acepto" type="checkbox" required> <span>Acepto que LOLU guarde estos datos para mis pedidos, envíos, puntos y sorteos. Puedo borrar mi cuenta cuando quiera.</span></label>
         <button class="boton boton-grande">Crear mi cuenta</button>
       </form>
@@ -61,6 +62,17 @@
       </div>
     </div>
     <p id="ir-panel" hidden><a class="boton" href="admin.html">Abrir el panel de administración</a></p>
+
+    <h2>Invitá y ganá puntos</h2>
+    <div class="caja invitar">
+      <p id="i-regla"></p>
+      <p class="codigo"><span class="dato">Tu código</span> <b id="i-codigo"></b></p>
+      <div class="final">
+        <button type="button" class="boton" id="i-compartir">Compartir LOLU</button>
+        <button type="button" class="suave" id="i-copiar">Copiar el link</button>
+      </div>
+      <p class="dato" id="i-cuenta"></p>
+    </div>
 
     <h2>Sorteos</h2>
     <div id="sorteos" class="lista"></div>

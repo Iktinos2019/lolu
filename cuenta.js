@@ -27,14 +27,15 @@
   async function cargar() {
     const yo = LOLU.sesion().id;
     try {
-      const [perfil, total, ajustes, sorteos, pedidos, movimientos, admin] = await Promise.all([
-        LOLU.leerTabla(`perfiles?id=eq.${yo}&select=${DATOS}`),
+      const [perfil, total, ajustes, sorteos, pedidos, movimientos, admin, invitaciones] = await Promise.all([
+        LOLU.leerTabla(`perfiles?id=eq.${yo}&select=codigo,${DATOS}`),
         LOLU.hacer("mi_saldo"),
-        LOLU.leerTabla("ajustes?select=pesos_por_punto"),
+        LOLU.leerTabla("ajustes?select=pesos_por_punto,puntos_por_invitar"),
         LOLU.hacer("sorteos_publicos"),
         LOLU.leerTabla(`pedidos?cliente=eq.${yo}&select=codigo,items,regalo,estado,monto,puntos,creado&order=creado.desc&limit=30`),
         LOLU.leerTabla(`movimientos?cliente=eq.${yo}&select=puntos,motivo,creado&order=creado.desc&limit=50`),
         LOLU.hacer("es_admin"),
+        LOLU.hacer("mis_invitaciones"),
       ]);
       if (!perfil.length) { LOLU.olvidar(); pantalla(); return; }
       saldo = total;
@@ -45,6 +46,7 @@
       $("#ir-panel").hidden = !admin;
       const f = $("#f-datos");
       for (const k of DATOS) f[k].value = perfil[0][k];
+      verInvitar(perfil[0].codigo, ajustes[0].puntos_por_invitar, invitaciones);
       verSorteos(sorteos);
       verPedidos(pedidos);
       $("#movimientos").innerHTML = movimientos.map((m) =>
@@ -55,6 +57,32 @@
       mostrarError(e.message);
     }
   }
+
+  // ---- Invitar ----
+  let codigo = "";
+  const linkInvitar = () => `${new URL("./", location.href.split(/[?#]/)[0])}?invita=${codigo}`;
+  const textoInvitar = () => `¡Hola! Te invito a LOLU, la regalería de Lola y Luna. Creá tu cuenta con mi código ${codigo}:`;
+  function verInvitar(c, premio, i) {
+    codigo = c;
+    $("#i-codigo").textContent = c;
+    $("#i-regla").textContent = premio
+      ? `Compartí LOLU con tu código. Cuando esa persona haga su primera compra, ganás ${puntos(premio)}.`
+      : "Compartí LOLU con tu código.";
+    $("#i-cuenta").textContent = i.invitados
+      ? `${i.invitados === 1 ? "Se registró 1 persona" : `Se registraron ${i.invitados} personas`} con tu código. ${i.compraron === 0 ? "Todavía ninguna compró" : i.compraron === 1 ? "1 ya compró" : `${i.compraron} ya compraron`}.`
+      : "Todavía nadie se registró con tu código.";
+  }
+  $("#i-compartir").addEventListener("click", async () => {
+    if (navigator.share) {
+      try { await navigator.share({ title: "LOLU", text: textoInvitar(), url: linkInvitar() }); return; }
+      catch (e) { if (e.name === "AbortError") return; }
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(`${textoInvitar()} ${linkInvitar()}`)}`, "_blank", "noopener");
+  });
+  $("#i-copiar").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(linkInvitar()); avisar("Link copiado"); }
+    catch { avisar(`Tu código es ${codigo}`); }
+  });
 
   function verSorteos(lista) {
     $("#sorteos").innerHTML = lista.map((s) => {
@@ -83,8 +111,12 @@
   }
 
   alEnviar("#f-entrar", async (d, f) => { await LOLU.entrar(d.correo.trim(), d.contra); f.reset(); pantalla(); });
+  if (!LOLU.sesion()) $("#f-crear").invitacion.value = LOLU.invitacion();
   alEnviar("#f-crear", async (d, f) => {
-    const s = await LOLU.registrar(d.correo.trim(), d.contra, datosDe(d));
+    const invitacion = d.invitacion.trim().toUpperCase();
+    if (invitacion && !await LOLU.codigoValido(invitacion)) { mostrarError("Ese código de invitación no existe. Revisalo o dejalo vacío."); return; }
+    const s = await LOLU.registrar(d.correo.trim(), d.contra, { ...datosDe(d), invitacion });
+    LOLU.olvidarInvitacion();
     f.reset();
     if (s) { pantalla(); if (!para) { avisar("Tu cuenta está lista"); scrollTo(0, 0); } }
     else avisar("Te mandamos un correo para confirmar la cuenta");

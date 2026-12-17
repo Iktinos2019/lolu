@@ -192,9 +192,10 @@
 
   // ---------- Clientes ----------
   async function cargarClientes() {
-    const [filas, direcciones] = await Promise.all([LOLU.hacer("lista_clientes"), LOLU.leerTabla("perfiles?select=id,direccion,localidad,departamento")]);
+    const [filas, direcciones] = await Promise.all([LOLU.hacer("lista_clientes"), LOLU.leerTabla("perfiles?select=id,direccion,localidad,departamento,codigo,invitado_por")]);
     const porId = new Map(direcciones.map((d) => [d.id, d]));
-    clientes = filas.map((c) => ({ ...c, ...porId.get(c.id) }));
+    const nombres = new Map(filas.map((c) => [c.id, c.nombre]));
+    clientes = filas.map((c) => ({ ...c, ...porId.get(c.id) })).map((c) => ({ ...c, invito: nombres.get(c.invitado_por) }));
     $("#f-venta").cliente.innerHTML = `<option value="">Sin cuenta (no suma puntos)</option>` +
       [...clientes].sort((a, b) => a.nombre.localeCompare(b.nombre)).map((c) => `<option value="${c.id}">${seguro(c.nombre)}, ${seguro(c.telefono || c.correo)}</option>`).join("");
   }
@@ -204,7 +205,7 @@
       <div class="fila"><b>${seguro(c.nombre)}</b><b>${num(c.saldo)} puntos</b></div>
       <p class="dato">${contacto(c.telefono)} ${seguro(c.correo)}</p>
       ${envio(c)}
-      <p>${c.compras ? `${num(c.compras)} ${c.compras === 1 ? "compra" : "compras"} por ${pesos(c.gastado)}. La última, el ${fecha(c.ultima)}` : "Todavía no compró"}. Cliente desde el ${fecha(c.creado)}.</p>
+      <p>${c.compras ? `${num(c.compras)} ${c.compras === 1 ? "compra" : "compras"} por ${pesos(c.gastado)}. La última, el ${fecha(c.ultima)}` : "Todavía no compró"}. Cliente desde el ${fecha(c.creado)}.${c.invito ? ` Vino invitado por ${seguro(c.invito)}.` : ""}</p>
       <button type="button" class="suave" data-puntos="${c.id}">Ajustar puntos</button></li>`),
       clientes.length ? "Nadie coincide con esa búsqueda." : "Todavía no se registró nadie.");
   }
@@ -229,8 +230,9 @@
 
   // ---------- Sorteos ----------
   async function verSorteos() {
-    const [filas, ajustes] = await Promise.all([LOLU.hacer("sorteos_publicos"), LOLU.leerTabla("ajustes?select=pesos_por_punto")]);
+    const [filas, ajustes] = await Promise.all([LOLU.hacer("sorteos_publicos"), LOLU.leerTabla("ajustes?select=pesos_por_punto,puntos_por_invitar")]);
     $("#f-valor").pesos.value = ajustes[0].pesos_por_punto;
+    $("#f-invitar").puntos.value = ajustes[0].puntos_por_invitar;
     $("#sorteos").innerHTML = filas.map((s) => {
       const cerro = new Date(s.termina) <= new Date();
       return `<article class="caja" data-id="${s.id}" data-titulo="${seguro(s.titulo)}"><h3>${seguro(s.titulo)}</h3><p>${seguro(s.premio)}</p>
@@ -266,6 +268,8 @@
     await verSorteos();
   });
   alEnviar("#f-valor", async (d) => { await LOLU.hacer("cambiar_valor_punto", { p_pesos: Number(d.pesos) }); avisar("Valor guardado"); });
+
+  alEnviar("#f-invitar", async (d) => { await LOLU.hacer("cambiar_puntos_invitar", { p_puntos: Number(d.puntos) }); avisar("Premio guardado"); });
 
   // ---------- General ----------
   $(".solapas").addEventListener("click", (e) => { const b = e.target.closest("[data-ver]"); if (b) { mostrarError(""); ver(b.dataset.ver); } });

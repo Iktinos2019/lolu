@@ -77,8 +77,16 @@ const LOLU = (() => {
     },
     olvidar: () => guardar(null),
     hacer: async (nombre, datos = {}, resto = {}) => pedir(`/rest/v1/rpc/${nombre}`, { metodo: "POST", cuerpo: datos, token: await token(), ...resto }),
+    codigoValido: (codigo) => pedir("/rest/v1/rpc/invitacion_valida", { metodo: "POST", cuerpo: { p_codigo: codigo } }),   // sin cuenta
     leerTabla: async (consulta) => pedir(`/rest/v1/${consulta}`, { token: await token() }),
     cambiarTabla: async (consulta, datos) => pedir(`/rest/v1/${consulta}`, { metodo: "PATCH", cuerpo: datos, token: await token(), headers: { Prefer: "return=minimal" } }),
+    // ---- Invitación: el link compartido termina en ?invita=CODIGO y se recuerda hasta crear la cuenta ----
+    invitacion: () => {
+      const limpio = (c) => /^[A-Z0-9]{6}$/i.test(c || "") ? c.toUpperCase() : "";
+      const nuevo = limpio(new URLSearchParams(location.search).get("invita"));
+      try { if (nuevo) localStorage.setItem("lolu-invita", nuevo); return nuevo || limpio(localStorage.getItem("lolu-invita")); } catch { return nuevo; }
+    },
+    olvidarInvitacion: () => { try { localStorage.removeItem("lolu-invita"); } catch { /* sin almacenamiento */ } },
     // ---- Ayudas para las páginas ----
     seguro: (t) => String(t ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`),
     pesos: (n) => "$ " + Number(n || 0).toLocaleString("es-UY", { maximumFractionDigits: 2 }),

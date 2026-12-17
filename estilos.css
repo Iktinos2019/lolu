@@ -106,6 +106,8 @@ h1, h2 { font-family: var(--titulo); font-weight: 800; line-height: 1.02; letter
 /* Sin cuenta solo se ve la portada, con los botones para registrarse */
 .registro { display: none; }
 .registro p { flex-basis: 100%; max-width: 34ch; font-size: 1.25rem; font-weight: 600; line-height: 1.35; }
+.invitado { display: block; color: #CFFF6B; font-weight: 700; }
+.invitado[hidden] { display: none; }
 .boton-oro { background: linear-gradient(#FFF09A, #FFCB2E); text-shadow: var(--relieve); box-shadow: 0 5px 0 #B87700; }
 .boton-oro:hover { background: #FFE14D; }
 .cerrada .registro { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 24px; }
