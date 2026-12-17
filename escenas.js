@@ -147,7 +147,82 @@ const Escenas = (() => {
     if (caja && !caja.contains(e.relatedTarget)) { vistas.add(caja.dataset.escena); actuar(caja, caja.dataset.escena); }
   });
 
+  // ---- Las dos juntas, arriba de "Mi pedido". Estado: "vacio", "lleno", "vaciado" o null al cerrar ----
+  let paso = 0;
+  async function carrito(estado, gesto) {
+    const caja = document.querySelector("#pedido-mascotas"), mio = ++paso, sigue = () => mio === paso;
+    if (!estado) { caja.replaceChildren(); return; }
+    const enojada = Math.random() < .5
+      ? { sonido: "grunido", grito: "¡Grrr!", lado: "de-lola" }
+      : { sonido: "bufido", grito: "¡Fffjjj!", lado: "de-luna" };
+    let img;
+    try { img = await cargar(`carrito-${estado}`); } catch {
+      if (sigue()) { caja.replaceChildren(); if (estado === "vaciado") Sonidos.sonar(enojada.sonido); }
+      return;
+    }
+    if (!sigue()) return;
+    if (estado === "lleno") cargar("carrito-vaciado").catch(() => {});   // lista por si vacían
+
+    const actriz = document.createElement("div");
+    actriz.className = "actriz";
+    actriz.style.backgroundImage = `url("${img.src}")`;
+    actriz.style.aspectRatio = `${img.naturalWidth / 2} / ${img.naturalHeight}`;
+    caja.replaceChildren(actriz);
+    const pose = (n) => actriz.classList.toggle("remate", n === 2);
+    const mover = (cuadros, opciones) => {
+      for (const a of actriz.getAnimations()) a.cancel();
+      if (!quieto.matches) actriz.animate(cuadros, { easing: "ease-in-out", ...opciones });
+    };
+    const decir = (texto, lado = "") => {
+      caja.querySelector(".dice")?.remove();
+      if (!texto) return;
+      const b = document.createElement("b");
+      b.className = `dice ${lado}`;
+      b.textContent = texto;
+      caja.append(b);
+    };
+    const luego = async (ms) => { await esperar(ms); return sigue(); };
+
+    if (estado === "vacio") {
+      decir("¿Y los regalos?");
+      mover([t(0), t(0, 2, -2, 1.02, .97), t(0), t(0, 2, 2, 1.02, .97), t(0)], { duration: 1100, iterations: 2 });
+      if (!await luego(2400)) return;
+      pose(2);
+      decir("Zzz...", "de-luna");
+      mover([t(0), t(0, 0, 0, 1.015, 1.035), t(0)], { duration: 2600, iterations: 40 });
+    } else if (estado === "lleno" && gesto === "suma") {
+      pose(2);
+      decir("¡Más regalos!");
+      mover([t(-14, 0, 2), t(10, -5, -4), t(-6, 0, 2), t(8, -4, -3), t(0)], { duration: 1500 });
+      if (!await luego(1500)) return;
+      pose(1);
+      decir();
+    } else if (estado === "lleno" && gesto === "resta") {
+      decir("¡Ese me gustaba!");
+      mover(GESTOS.tiembla[0], { duration: 110, iterations: 6 });
+      if (await luego(1700)) decir();
+    } else if (estado === "lleno") {
+      pose(2);
+      mover([t(-130, 0, 3), { ...t(9, 0, -4), offset: .7 }, t(0)], { duration: 800, easing: "ease-out" });
+      if (!await luego(800)) return;
+      pose(1);
+      decir("¡Qué buen gusto!");
+      mover([t(0), t(0, -3, -1.5), t(0), t(0, -3, 1.5), t(0)], { duration: 1000, iterations: 3 });
+      if (await luego(3000)) decir();
+    } else {
+      decir("¡No, no, no!");
+      mover(GESTOS.tiembla[0], { duration: 110, iterations: 8 });
+      if (!await luego(800)) return;
+      pose(2);
+      decir(enojada.grito, enojada.lado);
+      Sonidos.sonar(enojada.sonido);
+      mover([t(0, 0, 0, 1.12, .88), { ...t(0, -4, 0, .97, 1.06), offset: .12 }, { ...t(-1.5, 0, -1), offset: .3 }, t(1.5, 0, 1), t(-1, 0, -1), t(0)], { duration: 1100 });
+      if (await luego(3200)) carrito("vacio");
+    }
+  }
+
   return {
+    carrito,
     tiene: (id) => id in CHISTES,
     // La tienda avisa cada vez que vuelve a dibujar los estantes
     observar: () => {

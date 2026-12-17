@@ -174,7 +174,7 @@ const Sonidos = (() => {
     sube:    () => nota(600, 900, 0, .09),
     baja:    () => nota(620, 380, 0, .1),
     cierra:  () => nota(480, 260, 0, .09),
-    vaciar:  () => TIPOS[Math.random() < .5 ? "grunido" : "bufido"](),
+    // Al vaciar el pedido: los llama escenas.js, junto con la cara de enojo
     grunido: () => hablar(1.5, grunido),
     bufido:  () => hablar(.8, bufido),
     enviar:  () => [523, 659, 784, 1047].forEach((f, i) => nota(f, f * 1.005, i * .075, i === 3 ? .35 : .13)),
@@ -187,7 +187,6 @@ const Sonidos = (() => {
     ['[data-sumar="1"]', "sube"],
     ['[data-sumar="-1"]', "baja"],
     ["#enviar", "enviar"],
-    ["#vaciar", "vaciar"],
     [".cerrar, .cerrar-y-ver, button[value=no], #salir", "cierra"],
     ['#lola .producto-vista, #lola [data-agregar], [data-anfitriona=lola], a[href="#lola"]', "lola"],
     ['#luna .producto-vista, #luna [data-agregar], [data-anfitriona=luna], a[href="#luna"]', "luna"],

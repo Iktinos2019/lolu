@@ -158,14 +158,16 @@
 
   // ---- Eventos ----
   const panel = $("#pedido");
+  const mascotas = (gesto) => Escenas.carrito(Object.keys(pedido).length ? "lleno" : "vacio", gesto);
+  function abrirPedido() { dibujarPedido(); panel.showModal(); mascotas(); }
+  panel.addEventListener("close", () => { if (!panel.open) Escenas.carrito(null); });   // el aviso llega tarde: puede estar abierto de nuevo
   document.addEventListener("click", (e) => {
     const agregar = e.target.closest("[data-agregar]");
     if (agregar) {
       cambiar(agregar.dataset.agregar, 1);
       avisar(`Agregado a tu pedido: ${porId.get(agregar.dataset.agregar).nombre}`);
     } else if (e.target.closest(".abrir-pedido")) {
-      dibujarPedido();
-      panel.showModal();
+      abrirPedido();
     } else if (e.target.closest(".ir-buscar")) {
       $(".buscador").scrollIntoView();
       $("#buscar").focus({ preventScroll: true });
@@ -188,6 +190,7 @@
     const id = b.closest("li").dataset.id, delta = b.dataset.sumar;
     cambiar(id, Number(delta));
     dibujarPedido();
+    mascotas(delta > 0 ? "suma" : "resta");
     // El panel se redibuja: devolver el foco a quien usa teclado
     const mismo = [...document.querySelectorAll("#pedido-lista li")].find((li) => li.dataset.id === id);
     (mismo?.querySelector(`[data-sumar="${delta}"]`) || $("#pedido .cerrar")).focus();
@@ -206,6 +209,7 @@
     $("#es-regalo").checked = false;
     marcarAgregados();
     dibujarPedido();
+    Escenas.carrito("vaciado");
     $("#pedido .cerrar").focus();
   });
   addEventListener("online", mandarBandeja);
@@ -244,5 +248,5 @@
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => { /* la tienda funciona igual */ });
 
   dibujarEstantes();
-  if (new URLSearchParams(location.search).get("ver") === "pedido") { dibujarPedido(); panel.showModal(); }
+  if (new URLSearchParams(location.search).get("ver") === "pedido") abrirPedido();
 })();

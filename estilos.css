@@ -35,6 +35,7 @@ h1, h2 { font-family: var(--titulo); font-weight: 800; line-height: 1.02; letter
 .boton:hover { background: linear-gradient(#A6EE54, #84DA2C); }
 .boton:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--verde-osc); }
 .boton:focus-visible { box-shadow: 0 5px 0 var(--verde-osc); }
+.boton svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .boton-grande { min-height: 54px; padding-inline: 28px; font-size: 1.125rem; }
 
 .marca img { height: 62px; width: auto; }
@@ -158,8 +159,16 @@ dialog::backdrop { background: rgb(60 5 30 / .6); }
 .pedido-cabeza { display: flex; justify-content: space-between; align-items: center; }
 .pedido-cabeza h2 { font-size: 2rem; color: var(--magenta); }
 .cerrar { width: 44px; height: 44px; border: 0; border-radius: 12px; background: #F6E6ED; color: inherit; font: 600 1.7rem/1 var(--texto); cursor: pointer; }
-#pedido-vacio { padding-top: 48px; text-align: center; }
-#pedido-vacio img { margin: 0 auto 20px; width: auto; height: 190px; }
+/* Lola y Luna con el carrito (escenas.js): el piso es la tabla de los estantes */
+#pedido-mascotas {
+  position: relative; height: 232px; margin: 16px -24px 0; overflow: hidden; border-bottom: 14px solid var(--naranja);
+  background: var(--textura), var(--pared-luna); background-blend-mode: hard-light;
+}
+#pedido-mascotas .actriz { height: calc(100% - 44px); }
+#pedido-mascotas .dice { top: 8px; }
+#pedido-mascotas .dice.de-lola { left: 30%; }
+#pedido-mascotas .dice.de-luna { left: 70%; }
+#pedido-vacio { padding-top: 24px; text-align: center; }
 #pedido-vacio p { margin: 0 auto 24px; max-width: 30ch; }
 #pedido-lista { margin: 16px 0; }
 #pedido-lista li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px 14px; align-items: center; padding: 16px 0; border-bottom: 2px solid #F3DCE6; }
@@ -248,6 +257,7 @@ dialog::backdrop { background: rgb(60 5 30 / .6); }
   .anfitriona { gap: 16px; margin-bottom: 40px; padding-inline: 16px; }
   .mascota img { height: 150px; }
   .dice { padding: 4px 9px; font-size: .9375rem; }
+  #pedido-mascotas { height: 204px; }
   .anfitriona h2 { font-size: 1.75rem; }
   .anfitriona p { margin-top: 8px; font-size: 1rem; line-height: 1.4; }
   .producto-vista { height: 168px; padding: 12px 12px 0; }
