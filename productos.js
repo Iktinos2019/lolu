@@ -17,7 +17,7 @@ const TIENDA = {
 /* Cada producto es un bloque entre llaves { }, separado por coma.
 
    id       nombre corto único, sin espacios ni acentos
-   con      "lola" (para salir) o "luna" (para la casa y para vos)
+   con      "lola" (para salir), "luna" (para la casa y para vos) o "limpieza"
    nombre   lo que se lee en la etiqueta
    texto    una línea de descripción
    precio   número sin puntos ni signo, ejemplo 12500. Con null dice "Consultá el precio"
@@ -45,4 +45,10 @@ const PRODUCTOS = [
   { id: "cuidado-personal", con: "luna", nombre: "Cuidado personal", texto: "Para armar un regalo de mimos.", precio: null, foto: "img/cuidado.webp", dibujo: "cuidado", detalle: "Qué estás buscando" },
   { id: "toallas-humedas", con: "luna", nombre: "Toallas húmedas", texto: "Para tener en casa y en la cartera.", precio: null, foto: "img/toallitas.webp", dibujo: "toallitas", detalle: "Cantidad de paquetes" },
   { id: "ropa", con: "luna", nombre: "Ropa", texto: "Decinos el talle y qué prenda buscás.", precio: null, foto: "img/ropa.webp", dibujo: "ropa", detalle: "Prenda, talle y color" },
+
+  // ---------- Productos de limpieza ----------
+  { id: "limpieza-ropa", con: "limpieza", nombre: "Jabón y suavizante", texto: "Para lavar la ropa y que quede suave.", precio: null, foto: "img/limpieza-ropa.webp", dibujo: "perfumador", detalle: "Producto, aroma o tamaño" },
+  { id: "limpieza-cocina", con: "limpieza", nombre: "Para la cocina", texto: "Detergente, esponjas y paños.", precio: null, foto: "img/limpieza-cocina.webp", dibujo: "perfumador", detalle: "Producto y cantidad" },
+  { id: "limpieza-pisos", con: "limpieza", nombre: "Para pisos y baño", texto: "Limpiador de pisos, desinfectante e hipoclorito.", precio: null, foto: "img/limpieza-pisos.webp", dibujo: "perfumador", detalle: "Producto, aroma o tamaño" },
+  { id: "limpieza-utensilios", con: "limpieza", nombre: "Utensilios de limpieza", texto: "Escobas, mopas, baldes y guantes.", precio: null, foto: "img/limpieza-utensilios.webp", dibujo: "adorno", detalle: "Cuál buscás y cantidad" },
 ];

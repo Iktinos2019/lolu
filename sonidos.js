@@ -169,6 +169,7 @@ const Sonidos = (() => {
     ],
   });
 
+  let turnoDeLuna = false;
   const TIPOS = {
     toque:   () => nota(520, 780, 0, .07),
     sube:    () => nota(600, 900, 0, .09),
@@ -180,6 +181,8 @@ const Sonidos = (() => {
     enviar:  () => [523, 659, 784, 1047].forEach((f, i) => nota(f, f * 1.005, i * .075, i === 3 ? .35 : .13)),
     lola:    () => hablar(0.85, (d) => { const sala = enLaSala(d); guau(sala, 0, 1, .85); guau(sala, .27, 1.06, 1); }),
     luna:    () => hablar(1.2, miau),
+    // En limpieza están las dos: contestan una vez cada una
+    dos:     () => TIPOS[(turnoDeLuna = !turnoDeLuna) ? "lola" : "luna"](),
   };
 
   // Del más particular al más general
@@ -190,6 +193,7 @@ const Sonidos = (() => {
     [".cerrar, .cerrar-y-ver, button[value=no], #salir", "cierra"],
     ['#lola .producto-vista, #lola [data-agregar], [data-anfitriona=lola], a[href="#lola"]', "lola"],
     ['#luna .producto-vista, #luna [data-agregar], [data-anfitriona=luna], a[href="#luna"]', "luna"],
+    ['#limpieza .producto-vista, #limpieza [data-agregar], [data-anfitriona=limpieza], a[href="#limpieza"]', "dos"],
     ["button, a.boton, .puerta, .fichas a, .barra a", "toque"],
   ];
 

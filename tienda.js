@@ -220,7 +220,7 @@
   }
   $("#buscar").addEventListener("input", (e) => dibujarEstantes(e.target.value));
   // Los enlaces a un estante escondido por la búsqueda lo vuelven a mostrar
-  for (const a of document.querySelectorAll('a[href="#lola"], a[href="#luna"]'))
+  for (const a of document.querySelectorAll('a[href="#lola"], a[href="#luna"], a[href="#limpieza"]'))
     a.addEventListener("click", () => { if ($("#buscar").value) { $("#buscar").value = ""; dibujarEstantes(); } });
 
   // ---- Pie ----

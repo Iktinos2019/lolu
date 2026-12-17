@@ -8,6 +8,7 @@
   --tinta: #2A2028;
   --pared-lola: #C3F078;
   --pared-luna: #FFC24A;
+  --pared-limpieza: #CDB2F7;
   --textura: url("img/pared.webp") 0 0 / 420px;
   --titulo: "Bricolage Grotesque", "Segoe UI", sans-serif;
   --texto: "Figtree", "Segoe UI", sans-serif;
@@ -77,6 +78,7 @@ h1, h2 { font-family: var(--titulo); font-weight: 800; line-height: 1.02; letter
   background: #fff; color: var(--tinta); text-decoration: none; line-height: 1.25;
 }
 .puerta img { border-radius: 50%; width: 72px; height: 72px; object-fit: cover; object-position: top; background: var(--pared-luna); }
+.puerta-limpieza img { object-fit: contain; padding: 8px; background: var(--pared-limpieza); }
 .puerta b { display: block; font: 800 1.5rem/1.1 var(--titulo); color: var(--magenta); }
 .puerta:hover { background: #FFE9F1; }
 
@@ -91,6 +93,7 @@ h1, h2 { font-family: var(--titulo); font-weight: 800; line-height: 1.02; letter
 .pared { padding: 56px 0 72px; }
 .pared-lola { background: var(--textura), var(--pared-lola); background-blend-mode: hard-light; --tabla: var(--verde); --canto: var(--verde-osc); }
 .pared-luna { background: var(--textura), var(--pared-luna); background-blend-mode: hard-light; --tabla: var(--naranja); --canto: var(--naranja-osc); }
+.pared-limpieza { background: var(--textura), var(--pared-limpieza); background-blend-mode: hard-light; --tabla: var(--magenta); --canto: var(--magenta-osc); }
 .anfitriona { display: flex; align-items: center; gap: 32px; margin-bottom: 28px; }
 .mascota { position: relative; flex: none; padding: 0; border: 0; border-radius: 16px; background: none; color: inherit; font: inherit; cursor: pointer; }
 .mascota img { width: auto; height: 270px; transform-origin: 50% 100%; animation: respirar 3.2s ease-in-out 3; }
@@ -219,10 +222,10 @@ dialog::backdrop { background: rgb(60 5 30 / .6); }
   .portada-texto { padding: 18px 16px 0; width: min(100%, 560px); margin-inline: auto; }
   .portada h1 { font-size: clamp(1.9rem, 8.6vw, 3rem); text-align: center; }
   .portada-texto > p { margin: 10px auto 0; font-size: 1.0625rem; text-align: center; }
-  .puertas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
-  .puerta { gap: 10px; padding: 6px 10px 6px 6px; font-size: .95rem; line-height: 1.2; }
+  .puertas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+  .puerta { flex-direction: column; gap: 4px; padding: 7px 4px 9px; border-radius: 18px; font-size: 0; }   /* solo el nombre: no entra más */
   .puerta img { width: 54px; height: 54px; flex: none; }
-  .puerta b { font-size: 1.25rem; }
+  .puerta b { font-size: 1.125rem; }
 
   .buscador { width: calc(100% - 32px); margin: 22px auto; }
   .buscador label { font-size: 1.25rem; }

@@ -20,6 +20,10 @@ const Escenas = (() => {
     "cuidado-personal":  { lamina: "cuidado", dice: "Estaban ricas", gesto: "salta" },
     "toallas-humedas":   { lamina: "toallitas", dice: "Saqué una sola", gesto: "brota" },
     "ropa":              { lamina: "ropa", dice: "Es mi talle", gesto: "forcejea" },
+    "limpieza-ropa":     { lamina: "limpieza-ropa", dice: "¿Me pasé de suavizante?", gesto: "salta" },
+    "limpieza-cocina":   { lamina: "limpieza-cocina", dice: "¡Jo, jo, jo!", gesto: "rie" },
+    "limpieza-pisos":    { lamina: "limpieza-pisos", dice: "¡Piso mojado!", gesto: "cae" },
+    "limpieza-utensilios": { lamina: "limpieza-utensilios", dice: "¡Arre, escoba!", gesto: "vuela" },
   };
 
   // Movimiento del remate: cuadros y, si se repite, cuánto dura cada vuelta
